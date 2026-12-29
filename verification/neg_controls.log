@@ -51,7 +51,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 267, in test_migrate_and_cutover_end_to_end
     result = migrate_and_cutover(self.old, [["car"], ["phones"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-1vznzgem/workspace/app/migrate.py", line 224, in migrate_and_cutover
+  File "/tmp/reindex-check-6ashv4pb/workspace/app/migrate.py", line 224, in migrate_and_cutover
     raise RuntimeError("shadow comparison reported mismatches")
 RuntimeError: shadow comparison reported mismatches
 
@@ -286,12 +286,12 @@ Traceback (most recent call last):
 AssertionError: 2 != 1
 
 ----------------------------------------------------------------------
-Ran 42 tests in 0.221s
+Ran 42 tests in 0.220s
 
 FAILED (failures=17, errors=1)
 
 
-=== reuse-stale-df exit_code=1 tests_run=42 duration_seconds=1.239 ===
+=== reuse-stale-df exit_code=1 tests_run=42 duration_seconds=1.288 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -342,9 +342,9 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 243, in test_cutover_invalidates_cache_and_records_history
     after = cutover(state, self.new)
             ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-6vg0u002/workspace/app/migrate.py", line 200, in cutover
+  File "/tmp/reindex-check-gdz5r6qk/workspace/app/migrate.py", line 200, in cutover
     verify_v2(new_index)
-  File "/tmp/reindex-check-6vg0u002/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-gdz5r6qk/workspace/app/migrate.py", line 122, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -355,7 +355,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 267, in test_migrate_and_cutover_end_to_end
     result = migrate_and_cutover(self.old, [["car"], ["phones"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-6vg0u002/workspace/app/migrate.py", line 224, in migrate_and_cutover
+  File "/tmp/reindex-check-gdz5r6qk/workspace/app/migrate.py", line 224, in migrate_and_cutover
     raise RuntimeError("shadow comparison reported mismatches")
 RuntimeError: shadow comparison reported mismatches
 
@@ -366,7 +366,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 284, in test_seeded_bundle_migrates_with_expected_live_count
     self.assertTrue(verify_v2(new))
                     ^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-6vg0u002/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-gdz5r6qk/workspace/app/migrate.py", line 122, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -386,7 +386,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 128, in test_checksum_is_deterministic_across_rebuilds
     self.assertTrue(verify_v2(self.new))
                     ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-6vg0u002/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-gdz5r6qk/workspace/app/migrate.py", line 122, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -466,12 +466,12 @@ Traceback (most recent call last):
 AssertionError: 99 != 1
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.138s
+Ran 42 tests in 1.185s
 
 FAILED (failures=6, errors=5)
 
 
-=== skip-cache-invalidation exit_code=1 tests_run=42 duration_seconds=1.32 ===
+=== skip-cache-invalidation exit_code=1 tests_run=42 duration_seconds=1.251 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -526,12 +526,12 @@ AssertionError: {'v1:car': [90]} != {}
 + {}
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.222s
+Ran 42 tests in 1.156s
 
 FAILED (failures=1)
 
 
-=== rank-by-id-only exit_code=1 tests_run=42 duration_seconds=1.091 ===
+=== rank-by-id-only exit_code=1 tests_run=42 duration_seconds=1.061 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -591,12 +591,12 @@ First differing element 0:
 + [2, 1]
 
 ----------------------------------------------------------------------
-Ran 42 tests in 0.994s
+Ran 42 tests in 0.965s
 
 FAILED (failures=1)
 
 
-=== skip-synonym-normalization exit_code=1 tests_run=42 duration_seconds=1.123 ===
+=== skip-synonym-normalization exit_code=1 tests_run=42 duration_seconds=1.186 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -702,6 +702,6 @@ First differing element 0:
 + ['car', 'car', 'road']
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.027s
+Ran 42 tests in 1.085s
 
 FAILED (failures=4)

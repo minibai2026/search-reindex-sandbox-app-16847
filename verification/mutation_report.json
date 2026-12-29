@@ -2,217 +2,217 @@
   "mutants_total": 30,
   "mutants_killed": 30,
   "kill_rate": 1.0,
-  "duration_seconds": 36.778,
+  "duration_seconds": 35.694,
   "mutants": [
     {
       "mutant": "version-field",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.208
+      "duration_seconds": 1.241
     },
     {
       "mutant": "tokenizer-version",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.266
+      "duration_seconds": 1.303
     },
     {
       "mutant": "synonym-version",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.3
+      "duration_seconds": 1.275
     },
     {
       "mutant": "id-order-reversed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.302
+      "duration_seconds": 1.272
     },
     {
       "mutant": "tombstones-kept",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 0.318
+      "duration_seconds": 0.321
     },
     {
       "mutant": "no-lowercasing",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.204
+      "duration_seconds": 1.179
     },
     {
       "mutant": "no-synonym-mapping",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.137
+      "duration_seconds": 1.132
     },
     {
       "mutant": "duplicates-dropped",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.303
+      "duration_seconds": 1.254
     },
     {
       "mutant": "df-double-counted",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.109
+      "duration_seconds": 1.103
     },
     {
       "mutant": "avgdl-wrong-denominator",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.261
+      "duration_seconds": 1.223
     },
     {
       "mutant": "term-frequency-flattened",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.25
+      "duration_seconds": 1.244
     },
     {
       "mutant": "terms-reversed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.3
+      "duration_seconds": 1.259
     },
     {
       "mutant": "features-not-normalized",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.292
+      "duration_seconds": 1.303
     },
     {
       "mutant": "cache-retained",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.294
+      "duration_seconds": 1.295
     },
     {
       "mutant": "cache-namespace-stale",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.388
+      "duration_seconds": 1.298
     },
     {
       "mutant": "segment-dropped",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 0.303
+      "duration_seconds": 0.277
     },
     {
       "mutant": "checksum-constant",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.382
+      "duration_seconds": 1.249
     },
     {
       "mutant": "verify-always-true",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.315
+      "duration_seconds": 1.256
     },
     {
       "mutant": "bm25-k1-changed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.318
+      "duration_seconds": 1.285
     },
     {
       "mutant": "bm25-b-removed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.31
+      "duration_seconds": 1.223
     },
     {
       "mutant": "idf-formula-changed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.374
+      "duration_seconds": 1.26
     },
     {
       "mutant": "bm25-tie-break-reversed",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.382
+      "duration_seconds": 1.281
     },
     {
       "mutant": "bm25-k-overflow",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.346
+      "duration_seconds": 1.29
     },
     {
       "mutant": "recommend-seed-included",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.316
+      "duration_seconds": 1.251
     },
     {
       "mutant": "cosine-denominator-dropped",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.296
+      "duration_seconds": 1.254
     },
     {
       "mutant": "shadow-always-ok",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.298
+      "duration_seconds": 1.256
     },
     {
       "mutant": "cache-key-version-dropped",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.312
+      "duration_seconds": 1.277
     },
     {
       "mutant": "cutover-cache-retained",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.312
+      "duration_seconds": 1.308
     },
     {
       "mutant": "rollback-stays-on-v2",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.283
+      "duration_seconds": 1.267
     },
     {
       "mutant": "doc-values-length-shifted",
       "killed": true,
       "exit_code": 1,
       "tests_run": 42,
-      "duration_seconds": 1.297
+      "duration_seconds": 1.256
     }
   ]
 }

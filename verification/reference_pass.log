@@ -2,7 +2,7 @@ reference implementation
 command: python3 -m unittest discover -s tests -v
 exit_code: 0
 tests_run: 42
-duration_seconds: 1.383
+duration_seconds: 1.27
 
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
@@ -48,6 +48,6 @@ test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_veri
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.283s
+Ran 42 tests in 1.174s
 
 OK

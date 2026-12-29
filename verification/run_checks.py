@@ -155,7 +155,7 @@ def anti_cheat_audit(negative_results):
 
 def regenerate_manifest():
     entries = []
-    for path in sorted(ROOT.rglob("*")):
+    for path in sorted(ROOT.rglob("*"), key=lambda q: q.relative_to(ROOT).as_posix()):
         if not path.is_file():
             continue
         rel = path.relative_to(ROOT)

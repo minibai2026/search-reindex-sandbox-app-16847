@@ -8,7 +8,7 @@
       "tests_run": 11,
       "cumulative_checks": 11,
       "exit_code": 0,
-      "duration_seconds": 0.095
+      "duration_seconds": 0.094
     },
     {
       "milestone": "M2",
@@ -18,7 +18,7 @@
       "tests_run": 12,
       "cumulative_checks": 23,
       "exit_code": 0,
-      "duration_seconds": 0.098
+      "duration_seconds": 0.095
     },
     {
       "milestone": "M3",
@@ -28,7 +28,7 @@
       "tests_run": 11,
       "cumulative_checks": 34,
       "exit_code": 0,
-      "duration_seconds": 0.096
+      "duration_seconds": 0.095
     },
     {
       "milestone": "M4",
@@ -39,7 +39,7 @@
       "tests_run": 8,
       "cumulative_checks": 42,
       "exit_code": 0,
-      "duration_seconds": 1.283
+      "duration_seconds": 1.282
     }
   ],
   "total_checks": 42
