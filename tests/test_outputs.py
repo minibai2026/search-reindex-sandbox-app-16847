@@ -197,6 +197,11 @@ class RecommendCutoverTests(unittest.TestCase):
         hits = recommend(self.new, 1, k=2)
         self.assertEqual(hits[0]["doc_id"], 2)
         self.assertAlmostEqual(hits[0]["score"], 0.6, places=12)
+        raw = {"features": {"0": [2.0, 0.0], "1": [1.0, 1.0],
+                            "2": [0.0, 3.0]}}
+        raw_hits = recommend(raw, 0, k=2)
+        self.assertAlmostEqual(raw_hits[0]["score"], 2.0 ** -0.5, places=12)
+        self.assertAlmostEqual(raw_hits[1]["score"], 0.0, places=12)
 
     def test_recommend_excludes_the_seed_document(self):
         hits = recommend(self.new, 0, k=10)
