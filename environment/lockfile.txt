@@ -1,0 +1,5 @@
+base_image=python:3.12.7-slim-bookworm
+python=3.12.7
+third_party_python_packages=none
+runtime_dependencies=python-standard-library-only
+network_at_runtime=none

@@ -1,0 +1,17 @@
+services:
+  sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: search-reindex-sandbox-app:1.0.0
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2.0
+    mem_limit: 4g
+    command: ["python3", "-m", "app"]
