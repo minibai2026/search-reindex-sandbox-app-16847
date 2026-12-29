@@ -6,7 +6,8 @@
       "depends_on": [],
       "checks": 11,
       "cumulative_checks": 11,
-      "exit_gate": "SchemaTests pass against the migrated bundle"
+      "exit_gate": "SchemaTests pass against the migrated bundle",
+      "checkpoint_dir": "checkpoints/m1"
     },
     {
       "id": "M2",
@@ -16,7 +17,8 @@
       ],
       "checks": 12,
       "cumulative_checks": 23,
-      "exit_gate": "StatsSearchTests pass with formula-level score checks"
+      "exit_gate": "StatsSearchTests pass with formula-level score checks",
+      "checkpoint_dir": "checkpoints/m2"
     },
     {
       "id": "M3",
@@ -26,7 +28,8 @@
       ],
       "checks": 11,
       "cumulative_checks": 34,
-      "exit_gate": "RecommendCutoverTests pass including tamper rejection"
+      "exit_gate": "RecommendCutoverTests pass including tamper rejection",
+      "checkpoint_dir": "checkpoints/m3"
     },
     {
       "id": "M4",
@@ -36,7 +39,8 @@
       ],
       "checks": 8,
       "cumulative_checks": 42,
-      "exit_gate": "ScaleTests and AntiCheatTests pass on held-out seeds"
+      "exit_gate": "ScaleTests and AntiCheatTests pass on held-out seeds",
+      "checkpoint_dir": "checkpoints/m4"
     }
   ],
   "edges": [

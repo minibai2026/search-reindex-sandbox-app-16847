@@ -1,4 +1,4 @@
-{"event": "trial_start", "at": "2026-12-29T06:46:20.072346+00:00", "scope": "isolated workspace and solution only, no tests or checkpoints copied"}
-{"event": "solve_sh", "at": "2026-12-29T06:46:20.082199+00:00", "exit_code": 0, "stdout": "reference migration installed into workspace/app/migrate.py"}
-{"event": "public_api_smoke", "at": "2026-12-29T06:46:20.204177+00:00", "exit_code": 0, "stdout": "{\"live_documents\": 452, \"recommendations\": 5, \"serving_after_cutover\": 2, \"serving_after_rollback\": 1, \"shadow_ok\": true, \"shadow_queries\": 120, \"top_hit\": 100}", "stderr": ""}
-{"event": "trial_end", "at": "2026-12-29T06:46:20.204746+00:00", "ok": true, "duration_seconds": 0.132, "input_tokens": null, "output_tokens": null, "tokens_metered": false}
+{"event": "trial_start", "at": "2026-12-29T06:52:38.923332+00:00", "scope": "isolated workspace and solution only, no tests or checkpoints copied"}
+{"event": "solve_sh", "at": "2026-12-29T06:52:38.934891+00:00", "exit_code": 0, "stdout": "reference migration installed into workspace/app/migrate.py"}
+{"event": "public_api_smoke", "at": "2026-12-29T06:52:39.057967+00:00", "exit_code": 0, "stdout": "{\"live_documents\": 452, \"recommendations\": 5, \"serving_after_cutover\": 2, \"serving_after_rollback\": 1, \"shadow_ok\": true, \"shadow_queries\": 120, \"top_hit\": 100}", "stderr": ""}
+{"event": "trial_end", "at": "2026-12-29T06:52:39.058470+00:00", "ok": true, "duration_seconds": 0.135, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false}

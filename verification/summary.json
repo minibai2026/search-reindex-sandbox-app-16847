@@ -14,17 +14,17 @@
   "nop": {
     "exit_code": 1,
     "tests_run": 42,
-    "duration_seconds": 0.195
+    "duration_seconds": 0.217
   },
   "reference": {
     "exit_code": 0,
     "tests_run": 42,
-    "duration_seconds": 1.27
+    "duration_seconds": 1.423
   },
   "alternative": {
     "exit_code": 0,
     "tests_run": 42,
-    "duration_seconds": 1.188
+    "duration_seconds": 1.384
   },
   "negative_controls": [
     {
@@ -53,6 +53,6 @@
     "killed": 30,
     "kill_rate": 1.0
   },
-  "duration_seconds": 45.244,
+  "duration_seconds": 46.277,
   "ok": true
 }

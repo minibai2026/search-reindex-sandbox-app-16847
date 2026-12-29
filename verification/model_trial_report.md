@@ -7,8 +7,8 @@ absent, so the trial exercised the public API exactly as documented in
 the task statement. This is a replay trial of the delivered reference
 path, not a claim about an independent model attempt.
 
-Measured duration: 0.132 seconds. Token usage was not metered
-for this local replay and is recorded as null in
+Measured duration: 0.135 seconds. Token usage was not metered
+for this local replay and is recorded as 0 in
 `model_trial_log.jsonl`.
 
 Sticking points checked during the trial: tombstoned documents must

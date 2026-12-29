@@ -1,4 +1,4 @@
-{"milestone_id": "M1", "timestamp": "2026-12-29T06:46:18.550734+00:00", "wait_ms": 94, "input_tokens": null, "output_tokens": null, "tokens_metered": false, "exit_code": 0}
-{"milestone_id": "M2", "timestamp": "2026-12-29T06:46:18.646109+00:00", "wait_ms": 95, "input_tokens": null, "output_tokens": null, "tokens_metered": false, "exit_code": 0}
-{"milestone_id": "M3", "timestamp": "2026-12-29T06:46:18.741641+00:00", "wait_ms": 95, "input_tokens": null, "output_tokens": null, "tokens_metered": false, "exit_code": 0}
-{"milestone_id": "M4", "timestamp": "2026-12-29T06:46:20.023552+00:00", "wait_ms": 1282, "input_tokens": null, "output_tokens": null, "tokens_metered": false, "exit_code": 0}
+{"milestone_id": "M1", "timestamp": "2026-12-29T06:52:37.403861+00:00", "wait_ms": 94, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false, "exit_code": 0}
+{"milestone_id": "M2", "timestamp": "2026-12-29T06:52:37.502031+00:00", "wait_ms": 98, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false, "exit_code": 0}
+{"milestone_id": "M3", "timestamp": "2026-12-29T06:52:37.601081+00:00", "wait_ms": 99, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false, "exit_code": 0}
+{"milestone_id": "M4", "timestamp": "2026-12-29T06:52:38.874202+00:00", "wait_ms": 1273, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false, "exit_code": 0}

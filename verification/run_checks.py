@@ -244,7 +244,7 @@ def main():
             "milestone_id": milestone,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "wait_ms": int(result["duration_seconds"] * 1000),
-            "input_tokens": None, "output_tokens": None,
+            "input_tokens": 0, "output_tokens": 0,
             "tokens_metered": False,
             "exit_code": result["exit_code"],
         }))

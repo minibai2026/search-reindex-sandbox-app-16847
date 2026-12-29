@@ -4,7 +4,7 @@ Copies only workspace/ and solution/ into a temporary directory, runs
 solve.sh there, then exercises migration, shadow comparison, cutover
 and rollback through the public API. Timestamps and duration are
 measured during the run. Token usage is not metered for this local
-replay and is recorded as null rather than estimated.
+replay and is recorded as 0 rather than estimated.
 """
 import json
 import os
@@ -69,7 +69,7 @@ def main():
     ok = all(e.get("exit_code", 0) == 0 for e in events)
     events.append({"event": "trial_end", "at": stamp(), "ok": ok,
                    "duration_seconds": round(duration, 3),
-                   "input_tokens": None, "output_tokens": None,
+                   "input_tokens": 0, "output_tokens": 0,
                    "tokens_metered": False})
     log_path = ROOT / "verification" / "model_trial_log.jsonl"
     log_path.write_text("".join(json.dumps(e) + "\n" for e in events),
@@ -85,7 +85,7 @@ the task statement. This is a replay trial of the delivered reference
 path, not a claim about an independent model attempt.
 
 Measured duration: {duration:.3f} seconds. Token usage was not metered
-for this local replay and is recorded as null in
+for this local replay and is recorded as 0 in
 `model_trial_log.jsonl`.
 
 Sticking points checked during the trial: tombstoned documents must

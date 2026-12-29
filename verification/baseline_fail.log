@@ -2,7 +2,7 @@ empty submission (nop)
 command: python3 -m unittest discover -s tests -v
 exit_code: 1
 tests_run: 42
-duration_seconds: 0.195
+duration_seconds: 0.217
 
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ERROR
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ERROR
@@ -53,7 +53,7 @@ ERROR: test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatT
 Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_anti_cheat.py", line 53, in test_migration_does_not_mutate_the_old_bundle
     build_v2(old)
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -64,7 +64,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_anti_cheat.py", line 48, in test_migration_is_deterministic
     self.assertEqual(build_v2(old), build_v2(copy.deepcopy(old)))
                      ^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -75,7 +75,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -86,7 +86,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -97,7 +97,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -108,7 +108,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -119,7 +119,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -130,7 +130,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -141,7 +141,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -152,7 +152,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -163,7 +163,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -174,7 +174,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -185,7 +185,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 194, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -196,7 +196,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 290, in test_large_bundle_and_held_out_queries
     new = build_v2(old)
           ^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -207,7 +207,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 282, in test_seeded_bundle_migrates_with_expected_live_count
     new = build_v2(old)
           ^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -218,7 +218,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -229,7 +229,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -240,7 +240,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -251,7 +251,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -262,7 +262,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -273,7 +273,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -284,7 +284,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -295,7 +295,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -306,7 +306,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -317,7 +317,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -328,7 +328,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 54, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -339,7 +339,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -350,7 +350,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -361,7 +361,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -372,7 +372,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -383,7 +383,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -394,7 +394,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -405,7 +405,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -416,7 +416,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -427,7 +427,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -438,7 +438,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -449,7 +449,7 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
@@ -460,11 +460,11 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 114, in setUp
     self.new = build_v2(self.old)
                ^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-g5abvth7/workspace/app/migrate.py", line 20, in build_v2
+  File "/tmp/reindex-check-108t438q/workspace/app/migrate.py", line 20, in build_v2
     raise NotImplementedError("build_v2 is not implemented yet")
 NotImplementedError: build_v2 is not implemented yet
 
 ----------------------------------------------------------------------
-Ran 42 tests in 0.088s
+Ran 42 tests in 0.092s
 
 FAILED (errors=38)
