@@ -1,0 +1,7 @@
+{
+  "checkpoint": "M4",
+  "cumulative_checks": 42,
+  "scope": "seeded scale, held-out replay, anti-cheating isolation",
+  "replay_command": "python3 -m unittest tests.test_outputs.ScaleTests tests.test_anti_cheat.AntiCheatTests -v",
+  "expected": "exit 0 with every listed check passing"
+}

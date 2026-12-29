@@ -1,0 +1,7 @@
+{
+  "checkpoint": "M1",
+  "cumulative_checks": 11,
+  "scope": "v2 schema, tombstone removal, id remap, column alignment",
+  "replay_command": "python3 -m unittest tests.test_outputs.SchemaTests -v",
+  "expected": "exit 0 with every listed check passing"
+}

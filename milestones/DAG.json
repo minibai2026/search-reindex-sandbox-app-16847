@@ -1,0 +1,58 @@
+{
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Freeze v2 schema and id space",
+      "depends_on": [],
+      "checks": 11,
+      "cumulative_checks": 11,
+      "exit_gate": "SchemaTests pass against the migrated bundle"
+    },
+    {
+      "id": "M2",
+      "title": "Recompute statistics and BM25 ranking",
+      "depends_on": [
+        "M1"
+      ],
+      "checks": 12,
+      "cumulative_checks": 23,
+      "exit_gate": "StatsSearchTests pass with formula-level score checks"
+    },
+    {
+      "id": "M3",
+      "title": "Features, shadow compare, cutover and rollback",
+      "depends_on": [
+        "M2"
+      ],
+      "checks": 11,
+      "cumulative_checks": 34,
+      "exit_gate": "RecommendCutoverTests pass including tamper rejection"
+    },
+    {
+      "id": "M4",
+      "title": "Scale replay and anti-cheating audit",
+      "depends_on": [
+        "M3"
+      ],
+      "checks": 8,
+      "cumulative_checks": 42,
+      "exit_gate": "ScaleTests and AntiCheatTests pass on held-out seeds"
+    }
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "acyclic": true,
+  "total_checks": 42
+}

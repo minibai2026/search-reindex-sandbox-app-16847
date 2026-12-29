@@ -1,0 +1,7 @@
+{
+  "checkpoint": "M3",
+  "cumulative_checks": 34,
+  "scope": "recommendation, shadow compare, cache, cutover, rollback",
+  "replay_command": "python3 -m unittest tests.test_outputs.RecommendCutoverTests -v",
+  "expected": "exit 0 with every listed check passing"
+}

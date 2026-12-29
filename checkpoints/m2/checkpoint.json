@@ -1,0 +1,7 @@
+{
+  "checkpoint": "M2",
+  "cumulative_checks": 23,
+  "scope": "live-only statistics, checksum, BM25 formula and ties",
+  "replay_command": "python3 -m unittest tests.test_outputs.StatsSearchTests -v",
+  "expected": "exit 0 with every listed check passing"
+}
