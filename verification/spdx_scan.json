@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "name": "search-reindex-sandbox-app",
+      "spdx": "MIT",
+      "origin": "original synthetic code and data"
+    },
+    {
+      "name": "python:3.12.7-slim-bookworm",
+      "spdx": "PSF-2.0",
+      "origin": "pinned Python runtime image"
+    },
+    {
+      "name": "python-standard-library",
+      "spdx": "PSF-2.0",
+      "origin": "only runtime dependency"
+    }
+  ],
+  "third_party_packages": [],
+  "dependency_manifests_found": [],
+  "files_scanned": 15,
+  "copyleft_findings": [],
+  "ok": true
+}

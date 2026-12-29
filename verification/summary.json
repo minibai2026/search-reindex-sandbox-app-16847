@@ -1,0 +1,58 @@
+{
+  "checks": {
+    "nop_fails": true,
+    "reference_passes": true,
+    "alternative_passes": true,
+    "patches_apply": true,
+    "negative_controls_rejected": true,
+    "mutation_gate": true,
+    "checkpoints_pass": true,
+    "model_trial_passes": true,
+    "spdx_clean": true,
+    "anti_cheat_audit_clean": true
+  },
+  "nop": {
+    "exit_code": 1,
+    "tests_run": 42,
+    "duration_seconds": 0.193
+  },
+  "reference": {
+    "exit_code": 0,
+    "tests_run": 42,
+    "duration_seconds": 1.383
+  },
+  "alternative": {
+    "exit_code": 0,
+    "tests_run": 42,
+    "duration_seconds": 1.198
+  },
+  "negative_controls": [
+    {
+      "name": "keep-tombstones",
+      "exit_code": 1
+    },
+    {
+      "name": "reuse-stale-df",
+      "exit_code": 1
+    },
+    {
+      "name": "skip-cache-invalidation",
+      "exit_code": 1
+    },
+    {
+      "name": "rank-by-id-only",
+      "exit_code": 1
+    },
+    {
+      "name": "skip-synonym-normalization",
+      "exit_code": 1
+    }
+  ],
+  "mutation": {
+    "total": 30,
+    "killed": 30,
+    "kill_rate": 1.0
+  },
+  "duration_seconds": 46.443,
+  "ok": true
+}

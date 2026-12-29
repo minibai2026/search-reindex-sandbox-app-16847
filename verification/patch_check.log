@@ -1,0 +1,2 @@
+reference patch exit_code=0 result_matches=True 
+alternative patch exit_code=0 result_matches=True 
