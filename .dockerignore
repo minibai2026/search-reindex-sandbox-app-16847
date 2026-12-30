@@ -4,4 +4,7 @@ solution
 checkpoints
 verification
 milestones
+environment
 __pycache__
+**/__pycache__
+*.pyc

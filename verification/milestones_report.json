@@ -2,45 +2,53 @@
   "checkpoints": [
     {
       "milestone": "M1",
+      "checkpoint_dir": "checkpoints/m1",
       "classes": [
         "tests.test_outputs.SchemaTests"
       ],
-      "tests_run": 11,
-      "cumulative_checks": 11,
+      "tests_run": 13,
+      "cumulative_checks": 13,
       "exit_code": 0,
-      "duration_seconds": 0.094
+      "duration_seconds": 0.112,
+      "duration_ms": 112
     },
     {
       "milestone": "M2",
+      "checkpoint_dir": "checkpoints/m2",
       "classes": [
         "tests.test_outputs.StatsSearchTests"
       ],
-      "tests_run": 12,
-      "cumulative_checks": 23,
+      "tests_run": 15,
+      "cumulative_checks": 28,
       "exit_code": 0,
-      "duration_seconds": 0.098
+      "duration_seconds": 0.113,
+      "duration_ms": 113
     },
     {
       "milestone": "M3",
+      "checkpoint_dir": "checkpoints/m3",
       "classes": [
         "tests.test_outputs.RecommendCutoverTests"
       ],
-      "tests_run": 11,
-      "cumulative_checks": 34,
+      "tests_run": 14,
+      "cumulative_checks": 42,
       "exit_code": 0,
-      "duration_seconds": 0.099
+      "duration_seconds": 0.113,
+      "duration_ms": 113
     },
     {
       "milestone": "M4",
+      "checkpoint_dir": "checkpoints/m4",
       "classes": [
         "tests.test_outputs.ScaleTests",
         "tests.test_anti_cheat.AntiCheatTests"
       ],
       "tests_run": 8,
-      "cumulative_checks": 42,
+      "cumulative_checks": 50,
       "exit_code": 0,
-      "duration_seconds": 1.273
+      "duration_seconds": 1.393,
+      "duration_ms": 1393
     }
   ],
-  "total_checks": 42
+  "total_checks": 50
 }

@@ -2,11 +2,29 @@
 
 ## Starting point
 
-The workspace contains a deterministic synthetic v1 segment bundle
-builder in `app/fixtures.py` and an unimplemented migration module in
-`app/migrate.py`. Run `python3 -m app` from `workspace/` to inspect
-the starting state. Implement every function in `app/migrate.py`
-using only the Python standard library and no file or network access.
+The workspace contains a working but drifted search migration
+system in `app/`. The modules split the platform along production
+seams: `fixtures` builds the deterministic synthetic v1 bundle,
+`inverted_index_v1` reads it, `backfill_scanner` walks it in
+resumable batches, `dual_indexer` stages normalized records,
+`tokenizer` owns surface-form cleanup and the synonym graph,
+`inverted_index_v2` assembles the new bundle, `bm25_ranker` and
+`feature_store` serve reads, `drift_verifier` shadow-compares old
+and new recall, `alias_router` owns cutover and rollback,
+`query_api` is the cached read facade, `storage_adapter` mirrors
+the bundle into Postgres and Redis shapes, and `migrate` wires
+everything into the public contract below.
+
+Run `python3 -m app` from `workspace/` to inspect the starting
+state. The system runs end to end, but its output drifts from the
+contract: definitions that must change together, such as token
+cleanup, id assignment order, corpus statistics, feature scaling
+and cache namespacing, still follow v1 habits in places, and each
+one contaminates the modules downstream of it. Find the coupled
+defects and repair the system, in whichever modules they live,
+using only the Python standard library and no file or network
+access from migration code. Keep the public functions in
+`app/migrate.py` and their signatures intact.
 
 ## The v1 bundle
 

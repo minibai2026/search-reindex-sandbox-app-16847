@@ -1,7 +1,19 @@
 {
   "checkpoint": "M4",
-  "cumulative_checks": 42,
+  "checkpoint_dir": "checkpoints/m4",
+  "cumulative_checks": 50,
   "scope": "seeded scale, held-out replay, anti-cheating isolation",
   "replay_command": "python3 -m unittest tests.test_outputs.ScaleTests tests.test_anti_cheat.AntiCheatTests -v",
-  "expected": "exit 0 with every listed check passing"
+  "expected": "exit 0 with every listed check passing",
+  "last_run": {
+    "timestamp": "2026-12-30T05:02:11.209663+00:00",
+    "tests_run": 8,
+    "exit_code": 0,
+    "duration_ms": 1393,
+    "wait_ms": 1393,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tokens_metered": false,
+    "summary": "reference strategy replay, 8 checks in this stage"
+  }
 }

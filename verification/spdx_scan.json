@@ -14,11 +14,21 @@
       "name": "python-standard-library",
       "spdx": "PSF-2.0",
       "origin": "only runtime dependency"
+    },
+    {
+      "name": "postgres:16-alpine",
+      "spdx": "PostgreSQL",
+      "origin": "pinned bundle store service image"
+    },
+    {
+      "name": "redis:7.2-alpine",
+      "spdx": "BSD-3-Clause",
+      "origin": "pinned query cache service image, 7.2 line"
     }
   ],
   "third_party_packages": [],
   "dependency_manifests_found": [],
-  "files_scanned": 15,
+  "files_scanned": 59,
   "copyleft_findings": [],
   "ok": true
 }

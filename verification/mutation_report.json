@@ -1,218 +1,264 @@
 {
-  "mutants_total": 30,
-  "mutants_killed": 30,
+  "mutants_total": 32,
+  "mutants_killed": 32,
   "kill_rate": 1.0,
-  "duration_seconds": 36.247,
+  "duration_seconds": 40.825,
   "mutants": [
     {
       "mutant": "version-field",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.343
+      "tests_run": 50,
+      "duration_seconds": 1.385
     },
     {
       "mutant": "tokenizer-version",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.28
+      "tests_run": 50,
+      "duration_seconds": 1.469
     },
     {
       "mutant": "synonym-version",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.275
+      "tests_run": 50,
+      "duration_seconds": 1.42
     },
     {
       "mutant": "id-order-reversed",
+      "module": "inverted_index_v1.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.3
+      "tests_run": 50,
+      "duration_seconds": 1.365
     },
     {
       "mutant": "tombstones-kept",
+      "module": "inverted_index_v1.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 0.318
+      "tests_run": 50,
+      "duration_seconds": 0.39
     },
     {
       "mutant": "no-lowercasing",
+      "module": "tokenizer.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.199
+      "tests_run": 50,
+      "duration_seconds": 1.311
     },
     {
       "mutant": "no-synonym-mapping",
+      "module": "tokenizer.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.143
+      "tests_run": 50,
+      "duration_seconds": 1.232
     },
     {
       "mutant": "duplicates-dropped",
+      "module": "tokenizer.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.293
+      "tests_run": 50,
+      "duration_seconds": 1.422
     },
     {
       "mutant": "df-double-counted",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.101
+      "tests_run": 50,
+      "duration_seconds": 1.297
     },
     {
       "mutant": "avgdl-wrong-denominator",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.275
+      "tests_run": 50,
+      "duration_seconds": 1.312
     },
     {
       "mutant": "term-frequency-flattened",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.302
+      "tests_run": 50,
+      "duration_seconds": 1.344
     },
     {
       "mutant": "terms-reversed",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.329
+      "tests_run": 50,
+      "duration_seconds": 1.326
     },
     {
       "mutant": "features-not-normalized",
+      "module": "feature_store.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.266
+      "tests_run": 50,
+      "duration_seconds": 1.373
     },
     {
       "mutant": "cache-retained",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.276
+      "tests_run": 50,
+      "duration_seconds": 1.436
     },
     {
       "mutant": "cache-namespace-stale",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.291
+      "tests_run": 50,
+      "duration_seconds": 1.326
     },
     {
       "mutant": "segment-dropped",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 0.252
+      "tests_run": 50,
+      "duration_seconds": 0.341
+    },
+    {
+      "mutant": "segment-old-ids",
+      "module": "inverted_index_v2.py",
+      "killed": true,
+      "exit_code": 1,
+      "tests_run": 50,
+      "duration_seconds": 1.346
     },
     {
       "mutant": "checksum-constant",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.267
+      "tests_run": 50,
+      "duration_seconds": 1.409
     },
     {
       "mutant": "verify-always-true",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.26
+      "tests_run": 50,
+      "duration_seconds": 1.398
     },
     {
       "mutant": "bm25-k1-changed",
+      "module": "bm25_ranker.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.27
+      "tests_run": 50,
+      "duration_seconds": 1.438
     },
     {
       "mutant": "bm25-b-removed",
+      "module": "bm25_ranker.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.209
-    },
-    {
-      "mutant": "idf-formula-changed",
-      "killed": true,
-      "exit_code": 1,
-      "tests_run": 42,
+      "tests_run": 50,
       "duration_seconds": 1.371
     },
     {
-      "mutant": "bm25-tie-break-reversed",
+      "mutant": "idf-formula-changed",
+      "module": "bm25_ranker.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.353
+      "tests_run": 50,
+      "duration_seconds": 1.368
+    },
+    {
+      "mutant": "bm25-tie-break-reversed",
+      "module": "bm25_ranker.py",
+      "killed": true,
+      "exit_code": 1,
+      "tests_run": 50,
+      "duration_seconds": 1.369
     },
     {
       "mutant": "bm25-k-overflow",
+      "module": "bm25_ranker.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.286
+      "tests_run": 50,
+      "duration_seconds": 1.364
     },
     {
       "mutant": "recommend-seed-included",
+      "module": "feature_store.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.276
+      "tests_run": 50,
+      "duration_seconds": 1.377
     },
     {
       "mutant": "cosine-denominator-dropped",
+      "module": "feature_store.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.291
+      "tests_run": 50,
+      "duration_seconds": 1.425
     },
     {
       "mutant": "shadow-always-ok",
+      "module": "drift_verifier.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.265
+      "tests_run": 50,
+      "duration_seconds": 1.382
     },
     {
       "mutant": "cache-key-version-dropped",
+      "module": "tokenizer.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.26
+      "tests_run": 50,
+      "duration_seconds": 1.384
     },
     {
       "mutant": "cutover-cache-retained",
+      "module": "alias_router.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.3
+      "tests_run": 50,
+      "duration_seconds": 1.392
     },
     {
       "mutant": "rollback-stays-on-v2",
+      "module": "alias_router.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.327
+      "tests_run": 50,
+      "duration_seconds": 1.368
     },
     {
       "mutant": "doc-values-length-shifted",
+      "module": "inverted_index_v2.py",
       "killed": true,
       "exit_code": 1,
-      "tests_run": 42,
-      "duration_seconds": 1.268
+      "tests_run": 50,
+      "duration_seconds": 1.304
+    },
+    {
+      "mutant": "scanner-skips-document",
+      "module": "backfill_scanner.py",
+      "killed": true,
+      "exit_code": 1,
+      "tests_run": 50,
+      "duration_seconds": 0.376
     }
   ]
 }

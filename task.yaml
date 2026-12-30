@@ -4,9 +4,10 @@ category: large-scale-migration-and-upgrade
 domain: search-and-recommendation
 difficulty: hard
 description: >-
-  Migrate a v1 inverted-index segment bundle, BM25 statistics,
-  recommendation feature rows and the query cache namespace to the v2
-  layout with shadow comparison, cutover and rollback.
+  Repair a drifted search migration system so a v1 inverted-index
+  segment bundle, BM25 statistics, recommendation feature rows and
+  the query cache namespace move to the v2 layout with shadow
+  comparison, cutover and rollback.
 entrypoint:
   workspace: workspace
   module: app.migrate
@@ -15,14 +16,17 @@ environment:
   dockerfile: Dockerfile
   compose: docker-compose.yml
   base_image: python:3.12.7-slim-bookworm
-  network: none
+  database_image: postgres:16-alpine
+  cache_image: redis:7.2-alpine
+  network: internal
+  published_ports: none
   cpus: 2
   memory: 4g
   third_party_packages: []
 grading:
   tests: tests
-  total_checks: 42
-  checkpoints: [11, 23, 34, 42]
+  total_checks: 50
+  checkpoints: [13, 28, 42, 50]
 solution:
   script: solution/solve.sh
   reference_patch: solution/reference.patch

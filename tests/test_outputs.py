@@ -4,6 +4,8 @@ Tests observe the public migration API and generated artifacts. They do
 not import any reference implementation module.
 """
 import copy
+import hashlib
+import json
 import math
 import os
 import sys
@@ -46,8 +48,18 @@ def small_old():
     }
 
 
+def resign(index):
+    """Recompute the canonical checksum after a deliberate tamper."""
+    payload = {k: v for k, v in index.items() if k != "checksum"}
+    canonical = json.dumps(payload, sort_keys=True,
+                           separators=(",", ":"), ensure_ascii=True)
+    index["checksum"] = hashlib.sha256(
+        canonical.encode("utf-8")).hexdigest()
+    return index
+
+
 class SchemaTests(unittest.TestCase):
-    """M1: v2 schema, id space and column alignment (11 checks)."""
+    """M1: v2 schema, id space and column alignment (13 checks)."""
 
     def setUp(self):
         self.old = small_old()
@@ -105,9 +117,34 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(sorted(seen), [0, 1, 2])
         self.assertEqual(len(self.new["segments"]), 2)
 
+    def test_empty_bundle_migrates_to_valid_empty_v2(self):
+        old = small_old()
+        old["docs"] = []
+        old["segments"] = [{"segment_id": 0, "doc_ids": []}]
+        new = build_v2(old)
+        self.assertEqual(new["stats"]["doc_count"], 0)
+        self.assertEqual(new["stats"]["avgdl"], 0.0)
+        self.assertEqual(new["docs"], [])
+        self.assertEqual(new["postings"], {})
+        self.assertEqual(new["features"], {})
+        self.assertEqual(new["id_map"], {})
+        self.assertTrue(verify_v2(new))
+        self.assertEqual(bm25_search(new, ["car"]), [])
+
+    def test_fully_tombstoned_bundle_migrates_to_empty_v2(self):
+        old = small_old()
+        for doc in old["docs"]:
+            doc["deleted"] = True
+        new = build_v2(old)
+        self.assertEqual(new["stats"]["doc_count"], 0)
+        self.assertEqual(new["stats"]["avgdl"], 0.0)
+        self.assertNotIn("ghostterm", new["postings"])
+        self.assertNotIn("car", new["postings"])
+        self.assertTrue(verify_v2(new))
+
 
 class StatsSearchTests(unittest.TestCase):
-    """M2: recomputed statistics and BM25 behavior (12 checks)."""
+    """M2: recomputed statistics and BM25 behavior (15 checks)."""
 
     def setUp(self):
         self.old = small_old()
@@ -185,9 +222,33 @@ class StatsSearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_v2(self.new)
 
+    def test_checksum_matches_canonical_payload(self):
+        payload = {k: v for k, v in self.new.items() if k != "checksum"}
+        canonical = json.dumps(payload, sort_keys=True,
+                               separators=(",", ":"), ensure_ascii=True)
+        expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self.assertEqual(self.new["checksum"], expected)
+
+    def test_verify_rejects_misaligned_columns_with_valid_checksum(self):
+        broken = copy.deepcopy(self.new)
+        broken["doc_values"]["category"] = ["devices"]
+        resign(broken)
+        with self.assertRaises(ValueError):
+            verify_v2(broken)
+        shifted = copy.deepcopy(self.new)
+        shifted["doc_values"]["length"] = [99, 99, 99]
+        resign(shifted)
+        with self.assertRaises(ValueError):
+            verify_v2(shifted)
+
+    def test_bm25_blank_query_returns_no_hits(self):
+        self.assertEqual(bm25_search(self.new, []), [])
+        self.assertEqual(bm25_search(self.new, ["", "   "]), [])
+        self.assertEqual(bm25_search(self.new, ["road"], k=-3), [])
+
 
 class RecommendCutoverTests(unittest.TestCase):
-    """M3: recommendation features, shadow compare and cutover (11)."""
+    """M3: recommendation features, shadow compare and cutover (14)."""
 
     def setUp(self):
         self.old = small_old()
@@ -262,6 +323,27 @@ class RecommendCutoverTests(unittest.TestCase):
         self.assertEqual(after["history"][-1], "rollback:v2->v1")
         with self.assertRaises(ValueError):
             rollback(state, self.new)
+
+    def test_recommend_negative_k_returns_no_hits(self):
+        self.assertEqual(recommend(self.new, 1, k=-1), [])
+
+    def test_cache_key_sorts_dedupes_and_drops_blanks(self):
+        self.assertEqual(
+            cache_key(2, ["road", "Autos", "car", "", "road"],
+                      SYNONYMS_V2),
+            "v2:car road")
+        self.assertEqual(cache_key(2, [], SYNONYMS_V2), "v2:")
+
+    def test_cutover_does_not_mutate_input_state(self):
+        state = {"serving_version": 1, "cache": {"v1:car": [90]},
+                 "history": ["boot"], "index_checksum": None}
+        snapshot = copy.deepcopy(state)
+        after = cutover(state, self.new)
+        self.assertEqual(state, snapshot)
+        self.assertIsNot(after["history"], state["history"])
+        back = rollback(after, self.old)
+        self.assertIsNone(back["index_checksum"])
+        self.assertEqual(back["cache"], {})
 
     def test_migrate_and_cutover_end_to_end(self):
         result = migrate_and_cutover(self.old, [["car"], ["phones"]])

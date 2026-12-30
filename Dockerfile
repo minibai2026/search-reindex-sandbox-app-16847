@@ -1,5 +1,7 @@
-# Pinned offline runtime. No package installation step exists, so the
-# build needs nothing beyond the base image already present on the host.
+# Pinned offline runtime. No package installation step exists, so
+# the build needs nothing beyond the base image already present on
+# the host. The single-command build and clean-room run path is:
+#   docker compose build --no-cache && docker compose run --rm sandbox
 FROM python:3.12.7-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -8,10 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Solve container isolation: only the task statement and the initial
-# workspace are copied. Tests, solution material, checkpoints and
-# verification artifacts stay outside the image.
-COPY task.yaml instruction.md README.md ./
+# Solve container isolation: only the task statement and the
+# starting business code, fixtures included, are copied into the
+# image. The .dockerignore file excludes the same material from
+# the build context, so isolation holds at both layers.
+COPY instruction.md ./
 COPY workspace/ ./workspace/
 
 RUN useradd --create-home --uid 10001 sandbox \

@@ -1,7 +1,19 @@
 {
   "checkpoint": "M1",
-  "cumulative_checks": 11,
-  "scope": "v2 schema, tombstone removal, id remap, column alignment",
+  "checkpoint_dir": "checkpoints/m1",
+  "cumulative_checks": 13,
+  "scope": "v2 schema, tombstone removal, id remap, column alignment, empty and fully tombstoned bundles",
   "replay_command": "python3 -m unittest tests.test_outputs.SchemaTests -v",
-  "expected": "exit 0 with every listed check passing"
+  "expected": "exit 0 with every listed check passing",
+  "last_run": {
+    "timestamp": "2026-12-30T05:02:09.589448+00:00",
+    "tests_run": 13,
+    "exit_code": 0,
+    "duration_ms": 112,
+    "wait_ms": 112,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tokens_metered": false,
+    "summary": "reference strategy replay, 13 checks in this stage"
+  }
 }

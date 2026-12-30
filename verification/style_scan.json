@@ -1,0 +1,9 @@
+{
+  "files_scanned": 94,
+  "excluded": [
+    "verification/SHA256SUMS",
+    "verification/style_scan.json"
+  ],
+  "findings": [],
+  "ok": true
+}

@@ -1,5 +1,8 @@
 base_image=python:3.12.7-slim-bookworm
 python=3.12.7
+database_image=postgres:16-alpine
+cache_image=redis:7.2-alpine
 third_party_python_packages=none
 runtime_dependencies=python-standard-library-only
-network_at_runtime=none
+network_at_runtime=internal-only
+published_ports=none

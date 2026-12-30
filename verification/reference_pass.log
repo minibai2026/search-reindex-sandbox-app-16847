@@ -1,8 +1,8 @@
-reference implementation
+reference strategy
 command: python3 -m unittest discover -s tests -v
 exit_code: 0
-tests_run: 42
-duration_seconds: 1.423
+tests_run: 50
+duration_seconds: 1.417
 
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
@@ -11,10 +11,13 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... ok
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... ok
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ok
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ok
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ok
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... ok
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... ok
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
@@ -25,7 +28,9 @@ test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundl
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... ok
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... ok
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... ok
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ok
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... ok
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... ok
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... ok
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... ok
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... ok
@@ -35,6 +40,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... ok
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... ok
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... ok
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... ok
@@ -43,11 +49,13 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ok
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... ok
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.322s
+Ran 50 tests in 1.300s
 
 OK

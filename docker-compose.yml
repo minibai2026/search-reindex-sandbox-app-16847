@@ -1,10 +1,35 @@
+# Offline multi-component environment for the search reindex sandbox.
+# Build and run in one command once the pinned images are present:
+#   docker compose build --no-cache && docker compose run --rm sandbox
+# Clean teardown, including the database and cache volumes:
+#   docker compose down -v --remove-orphans
+# Every service sits on an internal network with no route outside
+# the host, and no port is published. The sandbox image contains
+# only the starting workspace and instruction.md. Postgres holds
+# the bundle schema from environment/db/init and Redis holds the
+# version-namespaced query cache keyspace. Migration code itself
+# is standard library only and opens no connection; the services
+# are the persistence and cache planes the storage adapter mirrors.
 services:
   sandbox:
     build:
       context: .
       dockerfile: Dockerfile
     image: search-reindex-sandbox-app:1.0.0
-    network_mode: none
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      - SEARCH_DB_HOST=db
+      - SEARCH_DB_PORT=5432
+      - SEARCH_DB_NAME=search_reindex
+      - SEARCH_DB_USER=sandbox
+      - SEARCH_CACHE_HOST=cache
+      - SEARCH_CACHE_PORT=6379
+    networks:
+      - internal
     read_only: true
     tmpfs:
       - /tmp:size=64m
@@ -15,3 +40,57 @@ services:
     cpus: 2.0
     mem_limit: 4g
     command: ["python3", "-m", "app"]
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=search_reindex
+      - POSTGRES_USER=sandbox
+      - POSTGRES_PASSWORD=${SEARCH_DB_PASSWORD:-sandbox-local}
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./environment/db/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandbox -d search_reindex"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - cache_data:/data
+      - ./environment/cache/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - internal
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.5
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+networks:
+  internal:
+    internal: true
+volumes:
+  db_data:
+  cache_data:

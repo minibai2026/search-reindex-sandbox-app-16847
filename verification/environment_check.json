@@ -1,0 +1,25 @@
+{
+  "postgres_image": true,
+  "redis_image": true,
+  "database_init_mount": true,
+  "redis_config_mount": true,
+  "internal_network": true,
+  "published_ports": false,
+  "dockerfile_copy_lines": [
+    "COPY instruction.md ./",
+    "COPY workspace/ ./workspace/"
+  ],
+  "dockerfile_copies_only_starting_code": true,
+  "dockerignore_excludes": [
+    "tests",
+    "solution",
+    "checkpoints",
+    "verification",
+    "milestones",
+    "environment"
+  ],
+  "docker_daemon_available": false,
+  "container_build_attempted": false,
+  "container_build_note": "Verification records daemon availability and does not claim a container build it did not run. The compose path is exercised on hosts with a daemon and the pinned images present.",
+  "ok": true
+}

@@ -1,6 +1,6 @@
 negative controls, every variant must be rejected
 
-=== keep-tombstones exit_code=1 tests_run=42 duration_seconds=0.345 ===
+=== keep-tombstones exit_code=1 tests_run=50 duration_seconds=0.406 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -8,10 +8,13 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... ok
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... ok
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ok
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ok
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ERROR
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... FAIL
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... FAIL
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
@@ -22,7 +25,9 @@ test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundl
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... FAIL
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... ok
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... FAIL
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ok
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... FAIL
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... FAIL
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... FAIL
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... ok
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... FAIL
@@ -32,6 +37,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... FAIL
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... FAIL
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... ok
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... FAIL
@@ -40,7 +46,9 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ok
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... FAIL
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
@@ -48,10 +56,10 @@ test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rej
 ERROR: test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 267, in test_migrate_and_cutover_end_to_end
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 349, in test_migrate_and_cutover_end_to_end
     result = migrate_and_cutover(self.old, [["car"], ["phones"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-84frpgkk/workspace/app/migrate.py", line 224, in migrate_and_cutover
+  File "/tmp/reindex-check-39g7ebyj/workspace/app/migrate.py", line 121, in migrate_and_cutover
     raise RuntimeError("shadow comparison reported mismatches")
 RuntimeError: shadow comparison reported mismatches
 
@@ -59,7 +67,7 @@ RuntimeError: shadow comparison reported mismatches
 FAIL: test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 209, in test_recommend_excludes_the_seed_document
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 270, in test_recommend_excludes_the_seed_document
     self.assertEqual(len(hits), 2)
 AssertionError: 3 != 2
 
@@ -67,7 +75,7 @@ AssertionError: 3 != 2
 FAIL: test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 198, in test_recommend_ranks_closest_feature_vector_first
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 259, in test_recommend_ranks_closest_feature_vector_first
     self.assertEqual(hits[0]["doc_id"], 2)
 AssertionError: 3 != 2
 
@@ -75,7 +83,7 @@ AssertionError: 3 != 2
 FAIL: test_shadow_compare_detects_a_missing_posting (test_outputs.RecommendCutoverTests.test_shadow_compare_detects_a_missing_posting)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 233, in test_shadow_compare_detects_a_missing_posting
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 294, in test_shadow_compare_detects_a_missing_posting
     self.assertEqual(report["mismatches"], [1])
 AssertionError: Lists differ: [0, 1] != [1]
 
@@ -94,7 +102,7 @@ First extra element 1:
 FAIL: test_shadow_compare_is_clean_after_migration (test_outputs.RecommendCutoverTests.test_shadow_compare_is_clean_after_migration)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 223, in test_shadow_compare_is_clean_after_migration
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 284, in test_shadow_compare_is_clean_after_migration
     self.assertTrue(report["ok"])
 AssertionError: False is not true
 
@@ -102,7 +110,7 @@ AssertionError: False is not true
 FAIL: test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundle_and_held_out_queries)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 292, in test_large_bundle_and_held_out_queries
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 374, in test_large_bundle_and_held_out_queries
     self.assertEqual(new["stats"]["doc_count"], live)
 AssertionError: 3000 != 2824
 
@@ -110,7 +118,7 @@ AssertionError: 3000 != 2824
 FAIL: test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 283, in test_seeded_bundle_migrates_with_expected_live_count
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 365, in test_seeded_bundle_migrates_with_expected_live_count
     self.assertEqual(new["stats"]["doc_count"], live)
 AssertionError: 480 != 452
 
@@ -118,7 +126,7 @@ AssertionError: 480 != 452
 FAIL: test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 87, in test_doc_values_columns_align_with_documents
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 99, in test_doc_values_columns_align_with_documents
     self.assertEqual(self.new["doc_values"]["category"],
 AssertionError: Lists differ: ['devices', 'vehicles', 'vehicles', 'media'] != ['devices', 'vehicles', 'media']
 
@@ -139,7 +147,7 @@ First extra element 3:
 FAIL: test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 93, in test_features_follow_id_map_and_are_unit_length
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 105, in test_features_follow_id_map_and_are_unit_length
     self.assertEqual(sorted(self.new["features"], key=int), ["0", "1", "2"])
 AssertionError: Lists differ: ['0', '1', '2', '3'] != ['0', '1', '2']
 
@@ -153,10 +161,18 @@ First extra element 3:
 + ['0', '1', '2']
 
 ======================================================================
+FAIL: test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 139, in test_fully_tombstoned_bundle_migrates_to_empty_v2
+    self.assertEqual(new["stats"]["doc_count"], 0)
+AssertionError: 4 != 0
+
+======================================================================
 FAIL: test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 66, in test_id_map_is_contiguous_in_old_id_order
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 78, in test_id_map_is_contiguous_in_old_id_order
     self.assertEqual(self.new["id_map"], {"40": 0, "90": 1, "120": 2})
 AssertionError: {'40': 0, '70': 1, '90': 2, '120': 3} != {'40': 0, '90': 1, '120': 2}
 - {'120': 3, '40': 0, '70': 1, '90': 2}
@@ -170,7 +186,7 @@ AssertionError: {'40': 0, '70': 1, '90': 2, '120': 3} != {'40': 0, '90': 1, '120
 FAIL: test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 83, in test_postings_are_sorted_with_term_frequencies
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 95, in test_postings_are_sorted_with_term_frequencies
     self.assertEqual(self.new["postings"]["car"], [[1, 2]])
 AssertionError: Lists differ: [[1, 1], [2, 2]] != [[1, 2]]
 
@@ -189,7 +205,7 @@ First extra element 1:
 FAIL: test_segments_partition_live_documents_once (test_outputs.SchemaTests.test_segments_partition_live_documents_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 105, in test_segments_partition_live_documents_once
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 117, in test_segments_partition_live_documents_once
     self.assertEqual(sorted(seen), [0, 1, 2])
 AssertionError: Lists differ: [0, 1, 2, 3] != [0, 1, 2]
 
@@ -206,7 +222,7 @@ First extra element 3:
 FAIL: test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens_are_lowered_and_synonym_mapped)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 70, in test_tokens_are_lowered_and_synonym_mapped
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 82, in test_tokens_are_lowered_and_synonym_mapped
     self.assertEqual(self.new["docs"][1]["tokens"], ["car", "car", "road"])
 AssertionError: Lists differ: ['car', 'ghostterm'] != ['car', 'car', 'road']
 
@@ -225,7 +241,7 @@ First extra element 2:
 FAIL: test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 62, in test_tombstoned_documents_are_dropped
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 74, in test_tombstoned_documents_are_dropped
     self.assertEqual([d["old_id"] for d in self.new["docs"]], [40, 90, 120])
 AssertionError: Lists differ: [40, 70, 90, 120] != [40, 90, 120]
 
@@ -246,7 +262,7 @@ First extra element 3:
 FAIL: test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 122, in test_avgdl_and_doc_count_use_live_documents
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 159, in test_avgdl_and_doc_count_use_live_documents
     self.assertEqual(self.new["stats"]["doc_count"], 3)
 AssertionError: 4 != 3
 
@@ -254,7 +270,7 @@ AssertionError: 4 != 3
 FAIL: test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 149, in test_bm25_score_matches_published_formula
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 186, in test_bm25_score_matches_published_formula
     self.assertAlmostEqual(by_id[2], expected_2, places=12)
 AssertionError: 0.6359148445504086 != 0.6454985466035854 within 12 places (0.009583702053176824 difference)
 
@@ -262,7 +278,7 @@ AssertionError: 0.6359148445504086 != 0.6454985466035854 within 12 places (0.009
 FAIL: test_bm25_synonym_query_matches_canonical_term (test_outputs.StatsSearchTests.test_bm25_synonym_query_matches_canonical_term)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 170, in test_bm25_synonym_query_matches_canonical_term
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 207, in test_bm25_synonym_query_matches_canonical_term
     self.assertEqual([h["doc_id"] for h in hits], [1])
 AssertionError: Lists differ: [2, 1] != [1]
 
@@ -281,17 +297,17 @@ First extra element 1:
 FAIL: test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 117, in test_df_counts_live_documents_only
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 154, in test_df_counts_live_documents_only
     self.assertEqual(self.new["stats"]["df"]["car"], 1)
 AssertionError: 2 != 1
 
 ----------------------------------------------------------------------
-Ran 42 tests in 0.245s
+Ran 50 tests in 0.289s
 
-FAILED (failures=17, errors=1)
+FAILED (failures=18, errors=1)
 
 
-=== reuse-stale-df exit_code=1 tests_run=42 duration_seconds=1.266 ===
+=== reuse-stale-df exit_code=1 tests_run=50 duration_seconds=0.683 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -299,21 +315,26 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... ok
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... ok
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ERROR
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ERROR
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ERROR
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... ok
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... ok
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
 test_rollback_restores_v1_and_clears_cache (test_outputs.RecommendCutoverTests.test_rollback_restores_v1_and_clears_cache) ... ok
 test_shadow_compare_detects_a_missing_posting (test_outputs.RecommendCutoverTests.test_shadow_compare_detects_a_missing_posting) ... FAIL
 test_shadow_compare_is_clean_after_migration (test_outputs.RecommendCutoverTests.test_shadow_compare_is_clean_after_migration) ... FAIL
-test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundle_and_held_out_queries) ... ok
+test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundle_and_held_out_queries) ... FAIL
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... ERROR
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... ok
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... ok
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ERROR
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... ok
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... ERROR
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... ok
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... ok
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... ok
@@ -323,6 +344,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... ok
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... ok
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... FAIL
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... ERROR
@@ -331,20 +353,41 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ERROR
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... FAIL
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
+
+======================================================================
+ERROR: test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 341, in test_cutover_does_not_mutate_input_state
+    after = cutover(state, self.new)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 108, in cutover
+    return alias_router.cutover(state, new_index)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/alias_router.py", line 44, in cutover
+    verify_v2(new_index)
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
+    raise ValueError("document frequencies disagree with postings")
+ValueError: document frequencies disagree with postings
 
 ======================================================================
 ERROR: test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 243, in test_cutover_invalidates_cache_and_records_history
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 304, in test_cutover_invalidates_cache_and_records_history
     after = cutover(state, self.new)
             ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-9ivkse0z/workspace/app/migrate.py", line 200, in cutover
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 108, in cutover
+    return alias_router.cutover(state, new_index)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/alias_router.py", line 44, in cutover
     verify_v2(new_index)
-  File "/tmp/reindex-check-9ivkse0z/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -352,10 +395,10 @@ ValueError: document frequencies disagree with postings
 ERROR: test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 267, in test_migrate_and_cutover_end_to_end
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 349, in test_migrate_and_cutover_end_to_end
     result = migrate_and_cutover(self.old, [["car"], ["phones"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-9ivkse0z/workspace/app/migrate.py", line 224, in migrate_and_cutover
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 121, in migrate_and_cutover
     raise RuntimeError("shadow comparison reported mismatches")
 RuntimeError: shadow comparison reported mismatches
 
@@ -363,10 +406,41 @@ RuntimeError: shadow comparison reported mismatches
 ERROR: test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 284, in test_seeded_bundle_migrates_with_expected_live_count
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 366, in test_seeded_bundle_migrates_with_expected_live_count
     self.assertTrue(verify_v2(new))
                     ^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-9ivkse0z/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 83, in verify_v2
+    return _verify_v2(index)
+           ^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
+    raise ValueError("document frequencies disagree with postings")
+ValueError: document frequencies disagree with postings
+
+======================================================================
+ERROR: test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 131, in test_empty_bundle_migrates_to_valid_empty_v2
+    self.assertTrue(verify_v2(new))
+                    ^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 83, in verify_v2
+    return _verify_v2(index)
+           ^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
+    raise ValueError("document frequencies disagree with postings")
+ValueError: document frequencies disagree with postings
+
+======================================================================
+ERROR: test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 143, in test_fully_tombstoned_bundle_migrates_to_empty_v2
+    self.assertTrue(verify_v2(new))
+                    ^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 83, in verify_v2
+    return _verify_v2(index)
+           ^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -374,7 +448,7 @@ ValueError: document frequencies disagree with postings
 ERROR: test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 149, in test_bm25_score_matches_published_formula
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 186, in test_bm25_score_matches_published_formula
     self.assertAlmostEqual(by_id[2], expected_2, places=12)
                            ~~~~~^^^
 KeyError: 2
@@ -383,10 +457,13 @@ KeyError: 2
 ERROR: test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 128, in test_checksum_is_deterministic_across_rebuilds
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 165, in test_checksum_is_deterministic_across_rebuilds
     self.assertTrue(verify_v2(self.new))
                     ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-9ivkse0z/workspace/app/migrate.py", line 122, in verify_v2
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/migrate.py", line 83, in verify_v2
+    return _verify_v2(index)
+           ^^^^^^^^^^^^^^^^^
+  File "/tmp/reindex-check-vkd1jygv/workspace/app/inverted_index_v2.py", line 172, in verify_v2
     raise ValueError("document frequencies disagree with postings")
 ValueError: document frequencies disagree with postings
 
@@ -394,7 +471,7 @@ ValueError: document frequencies disagree with postings
 FAIL: test_shadow_compare_detects_a_missing_posting (test_outputs.RecommendCutoverTests.test_shadow_compare_detects_a_missing_posting)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 233, in test_shadow_compare_detects_a_missing_posting
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 294, in test_shadow_compare_detects_a_missing_posting
     self.assertEqual(report["mismatches"], [1])
 AssertionError: Lists differ: [0, 1] != [1]
 
@@ -413,15 +490,23 @@ First extra element 1:
 FAIL: test_shadow_compare_is_clean_after_migration (test_outputs.RecommendCutoverTests.test_shadow_compare_is_clean_after_migration)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 223, in test_shadow_compare_is_clean_after_migration
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 284, in test_shadow_compare_is_clean_after_migration
     self.assertTrue(report["ok"])
 AssertionError: False is not true
+
+======================================================================
+FAIL: test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundle_and_held_out_queries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 377, in test_large_bundle_and_held_out_queries
+    self.assertTrue(report["ok"], report)
+AssertionError: False is not true : {'query_count': 300, 'mismatch_count': 297, 'mismatches': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299], 'ok': False}
 
 ======================================================================
 FAIL: test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 173, in test_bm25_respects_k_and_nonpositive_k
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 210, in test_bm25_respects_k_and_nonpositive_k
     self.assertEqual(len(bm25_search(self.new, ["road"], k=1)), 1)
 AssertionError: 0 != 1
 
@@ -429,7 +514,7 @@ AssertionError: 0 != 1
 FAIL: test_bm25_synonym_query_matches_canonical_term (test_outputs.StatsSearchTests.test_bm25_synonym_query_matches_canonical_term)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 170, in test_bm25_synonym_query_matches_canonical_term
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 207, in test_bm25_synonym_query_matches_canonical_term
     self.assertEqual([h["doc_id"] for h in hits], [1])
 AssertionError: Lists differ: [] != [1]
 
@@ -446,7 +531,7 @@ First extra element 0:
 FAIL: test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_ties_break_by_document_id)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 162, in test_bm25_ties_break_by_document_id
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 199, in test_bm25_ties_break_by_document_id
     self.assertEqual([h["doc_id"] for h in hits], [0, 1])
 AssertionError: Lists differ: [] != [0, 1]
 
@@ -461,17 +546,17 @@ First extra element 0:
 FAIL: test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 117, in test_df_counts_live_documents_only
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 154, in test_df_counts_live_documents_only
     self.assertEqual(self.new["stats"]["df"]["car"], 1)
 AssertionError: 99 != 1
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.164s
+Ran 50 tests in 0.556s
 
-FAILED (failures=6, errors=5)
+FAILED (failures=7, errors=8)
 
 
-=== skip-cache-invalidation exit_code=1 tests_run=42 duration_seconds=1.323 ===
+=== skip-cache-invalidation exit_code=1 tests_run=50 duration_seconds=1.419 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -479,10 +564,13 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... ok
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... ok
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ok
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ok
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ok
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... ok
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... ok
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
@@ -493,7 +581,9 @@ test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundl
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... ok
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... FAIL
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... ok
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ok
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... ok
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... ok
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... ok
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... ok
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... ok
@@ -503,6 +593,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... ok
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... ok
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... ok
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... ok
@@ -511,7 +602,9 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ok
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... ok
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
@@ -519,19 +612,19 @@ test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rej
 FAIL: test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 99, in test_cache_is_invalidated_and_namespaced
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 111, in test_cache_is_invalidated_and_namespaced
     self.assertEqual(self.new["cache"], {})
-AssertionError: {'v1:car': [90]} != {}
-- {'v1:car': [90]}
+AssertionError: {'v1:car': [0]} != {}
+- {'v1:car': [0]}
 + {}
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.217s
+Ran 50 tests in 1.300s
 
 FAILED (failures=1)
 
 
-=== rank-by-id-only exit_code=1 tests_run=42 duration_seconds=1.11 ===
+=== rank-by-id-only exit_code=1 tests_run=50 duration_seconds=1.228 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -539,10 +632,13 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... ok
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... ok
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ok
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ok
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ok
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... ok
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... ok
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
@@ -553,7 +649,9 @@ test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundl
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... ok
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... ok
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... ok
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ok
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... ok
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... ok
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... ok
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... ok
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... ok
@@ -563,6 +661,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... ok
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... ok
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... ok
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... FAIL
@@ -571,7 +670,9 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ok
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... ok
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
@@ -579,7 +680,7 @@ test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rej
 FAIL: test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 151, in test_bm25_score_matches_published_formula
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 188, in test_bm25_score_matches_published_formula
     self.assertEqual([h["doc_id"] for h in hits], [2, 1])
 AssertionError: Lists differ: [1, 2] != [2, 1]
 
@@ -591,12 +692,12 @@ First differing element 0:
 + [2, 1]
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.005s
+Ran 50 tests in 1.112s
 
 FAILED (failures=1)
 
 
-=== skip-synonym-normalization exit_code=1 tests_run=42 duration_seconds=1.166 ===
+=== skip-synonym-normalization exit_code=1 tests_run=50 duration_seconds=1.291 ===
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
 test_migration_is_deterministic (test_anti_cheat.AntiCheatTests.test_migration_is_deterministic) ... ok
 test_solution_does_not_open_files_or_network (test_anti_cheat.AntiCheatTests.test_solution_does_not_open_files_or_network) ... ok
@@ -604,10 +705,13 @@ test_solution_does_not_reference_grading_paths (test_anti_cheat.AntiCheatTests.t
 test_solution_has_no_hardcoded_fixture_ids (test_anti_cheat.AntiCheatTests.test_solution_has_no_hardcoded_fixture_ids) ... ok
 test_solution_imports_are_stdlib_and_offline (test_anti_cheat.AntiCheatTests.test_solution_imports_are_stdlib_and_offline) ... ok
 test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms) ... FAIL
+test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks) ... FAIL
+test_cutover_does_not_mutate_input_state (test_outputs.RecommendCutoverTests.test_cutover_does_not_mutate_input_state) ... ok
 test_cutover_invalidates_cache_and_records_history (test_outputs.RecommendCutoverTests.test_cutover_invalidates_cache_and_records_history) ... ok
 test_cutover_rejects_a_tampered_index (test_outputs.RecommendCutoverTests.test_cutover_rejects_a_tampered_index) ... ok
 test_migrate_and_cutover_end_to_end (test_outputs.RecommendCutoverTests.test_migrate_and_cutover_end_to_end) ... ok
 test_recommend_excludes_the_seed_document (test_outputs.RecommendCutoverTests.test_recommend_excludes_the_seed_document) ... ok
+test_recommend_negative_k_returns_no_hits (test_outputs.RecommendCutoverTests.test_recommend_negative_k_returns_no_hits) ... ok
 test_recommend_ranks_closest_feature_vector_first (test_outputs.RecommendCutoverTests.test_recommend_ranks_closest_feature_vector_first) ... ok
 test_recommend_rejects_unknown_seed (test_outputs.RecommendCutoverTests.test_recommend_rejects_unknown_seed) ... ok
 test_recommend_respects_k (test_outputs.RecommendCutoverTests.test_recommend_respects_k) ... ok
@@ -618,7 +722,9 @@ test_large_bundle_and_held_out_queries (test_outputs.ScaleTests.test_large_bundl
 test_seeded_bundle_migrates_with_expected_live_count (test_outputs.ScaleTests.test_seeded_bundle_migrates_with_expected_live_count) ... ok
 test_cache_is_invalidated_and_namespaced (test_outputs.SchemaTests.test_cache_is_invalidated_and_namespaced) ... ok
 test_doc_values_columns_align_with_documents (test_outputs.SchemaTests.test_doc_values_columns_align_with_documents) ... ok
+test_empty_bundle_migrates_to_valid_empty_v2 (test_outputs.SchemaTests.test_empty_bundle_migrates_to_valid_empty_v2) ... ok
 test_features_follow_id_map_and_are_unit_length (test_outputs.SchemaTests.test_features_follow_id_map_and_are_unit_length) ... ok
+test_fully_tombstoned_bundle_migrates_to_empty_v2 (test_outputs.SchemaTests.test_fully_tombstoned_bundle_migrates_to_empty_v2) ... ok
 test_id_map_is_contiguous_in_old_id_order (test_outputs.SchemaTests.test_id_map_is_contiguous_in_old_id_order) ... ok
 test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks) ... FAIL
 test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies) ... FAIL
@@ -628,6 +734,7 @@ test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens
 test_tombstoned_documents_are_dropped (test_outputs.SchemaTests.test_tombstoned_documents_are_dropped) ... ok
 test_version_and_tokenizer_move_together (test_outputs.SchemaTests.test_version_and_tokenizer_move_together) ... ok
 test_avgdl_and_doc_count_use_live_documents (test_outputs.StatsSearchTests.test_avgdl_and_doc_count_use_live_documents) ... ok
+test_bm25_blank_query_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_blank_query_returns_no_hits) ... ok
 test_bm25_duplicate_query_terms_count_once (test_outputs.StatsSearchTests.test_bm25_duplicate_query_terms_count_once) ... ok
 test_bm25_respects_k_and_nonpositive_k (test_outputs.StatsSearchTests.test_bm25_respects_k_and_nonpositive_k) ... ok
 test_bm25_score_matches_published_formula (test_outputs.StatsSearchTests.test_bm25_score_matches_published_formula) ... ok
@@ -636,7 +743,9 @@ test_bm25_ties_break_by_document_id (test_outputs.StatsSearchTests.test_bm25_tie
 test_bm25_unknown_term_returns_no_hits (test_outputs.StatsSearchTests.test_bm25_unknown_term_returns_no_hits) ... ok
 test_build_rejects_non_v1_input (test_outputs.StatsSearchTests.test_build_rejects_non_v1_input) ... ok
 test_checksum_is_deterministic_across_rebuilds (test_outputs.StatsSearchTests.test_checksum_is_deterministic_across_rebuilds) ... ok
+test_checksum_matches_canonical_payload (test_outputs.StatsSearchTests.test_checksum_matches_canonical_payload) ... ok
 test_df_counts_live_documents_only (test_outputs.StatsSearchTests.test_df_counts_live_documents_only) ... ok
+test_verify_rejects_misaligned_columns_with_valid_checksum (test_outputs.StatsSearchTests.test_verify_rejects_misaligned_columns_with_valid_checksum) ... ok
 test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_verify_rejects_tampered_statistics) ... ok
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
@@ -644,8 +753,20 @@ test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rej
 FAIL: test_cache_key_carries_version_and_normalized_terms (test_outputs.RecommendCutoverTests.test_cache_key_carries_version_and_normalized_terms)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 236, in test_cache_key_carries_version_and_normalized_terms
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 297, in test_cache_key_carries_version_and_normalized_terms
     self.assertEqual(cache_key(2, ["Autos", "road", "car"], SYNONYMS_V2),
+AssertionError: 'v2:autos car road' != 'v2:car road'
+- v2:autos car road
+?    ------
++ v2:car road
+
+
+======================================================================
+FAIL: test_cache_key_sorts_dedupes_and_drops_blanks (test_outputs.RecommendCutoverTests.test_cache_key_sorts_dedupes_and_drops_blanks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 331, in test_cache_key_sorts_dedupes_and_drops_blanks
+    self.assertEqual(
 AssertionError: 'v2:autos car road' != 'v2:car road'
 - v2:autos car road
 ?    ------
@@ -656,7 +777,7 @@ AssertionError: 'v2:autos car road' != 'v2:car road'
 FAIL: test_normalize_preserves_duplicates_and_drops_blanks (test_outputs.SchemaTests.test_normalize_preserves_duplicates_and_drops_blanks)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 74, in test_normalize_preserves_duplicates_and_drops_blanks
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 86, in test_normalize_preserves_duplicates_and_drops_blanks
     self.assertEqual(
 AssertionError: Lists differ: ['autos', 'car', 'car'] != ['car', 'car', 'car']
 
@@ -671,7 +792,7 @@ First differing element 0:
 FAIL: test_postings_are_sorted_with_term_frequencies (test_outputs.SchemaTests.test_postings_are_sorted_with_term_frequencies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 83, in test_postings_are_sorted_with_term_frequencies
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 95, in test_postings_are_sorted_with_term_frequencies
     self.assertEqual(self.new["postings"]["car"], [[1, 2]])
 AssertionError: Lists differ: [[1, 1]] != [[1, 2]]
 
@@ -690,7 +811,7 @@ First differing element 0:
 FAIL: test_tokens_are_lowered_and_synonym_mapped (test_outputs.SchemaTests.test_tokens_are_lowered_and_synonym_mapped)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 70, in test_tokens_are_lowered_and_synonym_mapped
+  File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 82, in test_tokens_are_lowered_and_synonym_mapped
     self.assertEqual(self.new["docs"][1]["tokens"], ["car", "car", "road"])
 AssertionError: Lists differ: ['autos', 'car', 'road'] != ['car', 'car', 'road']
 
@@ -702,6 +823,6 @@ First differing element 0:
 + ['car', 'car', 'road']
 
 ----------------------------------------------------------------------
-Ran 42 tests in 1.066s
+Ran 50 tests in 1.165s
 
-FAILED (failures=4)
+FAILED (failures=5)

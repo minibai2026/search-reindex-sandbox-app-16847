@@ -1,133 +1,481 @@
---- a/workspace/app/migrate.py
-+++ b/workspace/app/migrate.py
-@@ -1,60 +1,227 @@
--"""Migration entrypoints to implement. See instruction.md for the contract.
-+"""Reference migration from the v1 segment bundle to the v2 layout.
+diff --git a/workspace/app/alias_router.py b/workspace/app/alias_router.py
+index 5eacc4d..c48c924 100644
+--- a/workspace/app/alias_router.py
++++ b/workspace/app/alias_router.py
+@@ -33,44 +33,37 @@ def initial_state(cache=None):
+     }
  
--The v1 bundle couples tokenizer version, synonym version, document id
--space, segment layout, BM25 statistics, recommendation features and the
--query cache namespace. A correct migration moves every one of those to
--the v2 definitions together; changing only the version field is not a migration.
-+Runbook summary: inventory live documents, remap ids contiguously in
-+old-id order, normalize tokens under the v2 synonym graph, rebuild
-+postings and BM25 statistics from live documents only, remap and
-+L2-normalize recommendation features, drop every v1 cache entry, and
-+stamp a checksum over the canonical v2 payload. Cutover is allowed
-+only after shadow comparison reports no result-set mismatch.
+ 
+-def _renamespace_cache(cache, version):
+-    """Carry cache entries into the namespace of the new version."""
+-    moved = {}
+-    prefix = "v{}:".format(version)
+-    for key, value in dict(cache).items():
+-        suffix = key.split(":", 1)[1] if ":" in key else key
+-        moved[prefix + suffix] = value
+-    return moved
+-
+-
+ def cutover(state, new_index):
+     """Switch serving to a verified v2 index and invalidate the cache.
+ 
+-    Cached answers are carried into the v2 namespace so warm
+-    queries stay warm across the alias move, and the history of
+-    the live state records the transition in place.
++    Verification runs before the alias moves. Cached answers
++    belong to the old namespace and id space, so the returned
++    state starts with an empty cache, and the input state is
++    left untouched for audit.
+     """
+-    if new_index.get("version") != 2:
+-        raise ValueError("cutover target is not a v2 index")
+-    history = state.setdefault("history", [])
+-    history.append(CUTOVER_LABEL)
++    verify_v2(new_index)
+     return {
+         "serving_version": 2,
+-        "cache": _renamespace_cache(state.get("cache", {}), 2),
+-        "history": history,
+-        "index_checksum": new_index.get("checksum"),
++        "cache": {},
++        "history": list(state.get("history", [])) + [CUTOVER_LABEL],
++        "index_checksum": new_index["checksum"],
+     }
+ 
+ 
+ def rollback(state, old_index):
+-    """Switch serving back to the v1 bundle and invalidate the cache."""
+-    history = list(state.get("history", []))
+-    history.append(ROLLBACK_LABEL)
++    """Switch serving back to the v1 bundle and invalidate the cache.
++
++    Only a v1 bundle is a valid rollback target. The cache starts
++    empty under the v1 namespace and the recorded v2 checksum is
++    cleared, so the state never claims to serve an index it left.
++    """
++    if old_index.get("version") != 1:
++        raise ValueError("rollback target is not a v1 bundle")
+     return {
+         "serving_version": 1,
+-        "cache": _renamespace_cache(state.get("cache", {}), 1),
+-        "history": history,
+-        "index_checksum": state.get("index_checksum"),
++        "cache": {},
++        "history": list(state.get("history", [])) + [ROLLBACK_LABEL],
++        "index_checksum": None,
+     }
+ 
+ 
+diff --git a/workspace/app/backfill_scanner.py b/workspace/app/backfill_scanner.py
+index 2bc6ef9..655ceab 100644
+--- a/workspace/app/backfill_scanner.py
++++ b/workspace/app/backfill_scanner.py
+@@ -75,9 +75,7 @@ class BackfillScanner:
+             batch = documents[offset:offset + self.batch_size]
+             self.cursor.batches += 1
+             self.cursor.emitted += len(batch)
+-            # Step over the segment boundary marker that the v1
+-            # writer interleaved between stored batches.
+-            offset += len(batch) + 1
++            offset += len(batch)
+             self.cursor.offset = offset
+             yield batch
+ 
+diff --git a/workspace/app/bm25_ranker.py b/workspace/app/bm25_ranker.py
+index 028e72d..83c868f 100644
+--- a/workspace/app/bm25_ranker.py
++++ b/workspace/app/bm25_ranker.py
+@@ -45,11 +45,12 @@ class BM25Ranker:
+     def idf(self, df):
+         """Inverse document frequency for one term.
+ 
+-        Uses the classic Robertson form carried over from the v1
+-        ranker configuration.
++        The contract form adds one inside the logarithm, which
++        keeps the weight positive for terms in over half the
++        corpus instead of flipping their contribution negative.
+         """
+         doc_count = self.doc_count
+-        return math.log((doc_count - df + 0.5) / (df + 0.5))
++        return math.log(1.0 + (doc_count - df + 0.5) / (df + 0.5))
+ 
+     def term_score(self, tf, doc_length, df):
+         """BM25 contribution of one term in one document."""
+@@ -61,12 +62,13 @@ class BM25Ranker:
+         """Return the top k documents for one query.
+ 
+         Query terms are normalized through the bundle synonym
+-        graph. Every occurrence the caller supplied contributes,
+-        matching how the v1 query parser expanded repeated terms.
++        graph and de-duplicated, so repeating a term in the query
++        does not multiply its contribution. Only positive scores
++        are returned and ties break by ascending document id.
+         """
+-        if not self.index.get("docs"):
++        if k <= 0 or not self.index.get("docs"):
+             return []
+-        terms = self.tokenizer.normalize(query_tokens)
++        terms = self.tokenizer.normalize_query(query_tokens)
+         lengths = self.index["doc_values"]["length"]
+         scores = defaultdict(float)
+         for term in terms:
+@@ -76,11 +78,11 @@ class BM25Ranker:
+                 continue
+             for doc_id, tf in posting:
+                 scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
+-        ranked = sorted(scores.items(),
+-                        key=lambda item: (-item[1], -item[0]))
+-        selected = ranked[:k] if k > 0 else ranked
++        ranked = sorted(((doc_id, score) for doc_id, score in scores.items()
++                         if score > 0),
++                        key=lambda item: (-item[1], item[0]))
+         return [{"doc_id": doc_id, "score": score}
+-                for doc_id, score in selected]
++                for doc_id, score in ranked[:k]]
+ 
+     def explain(self, query_tokens, doc_id):
+         """Per-term score breakdown for one document and query."""
+diff --git a/workspace/app/drift_verifier.py b/workspace/app/drift_verifier.py
+index 3d7dd23..063bafa 100644
+--- a/workspace/app/drift_verifier.py
++++ b/workspace/app/drift_verifier.py
+@@ -15,29 +15,28 @@ be silent ranking drift, such as statistics that still describe
+ the tombstoned corpus.
  """
-+import hashlib
-+import json
-+import math
-+from collections import Counter, defaultdict
-+
-+K1 = 1.5
-+B = 0.75
+ from .bm25_ranker import BM25Ranker
+-from .inverted_index_v1 import V1Bundle
+ from .tokenizer import Tokenizer
  
  
- def normalize_tokens(tokens, synonyms):
--    """Lower-case tokens, map synonyms to canonical forms, drop empties.
-+    out = []
-+    for token in tokens:
-+        cleaned = str(token).strip().lower()
-+        if not cleaned:
-+            continue
-+        out.append(synonyms.get(cleaned, cleaned))
-+    return out
-+
+ def _expected_sets(old, new, queries):
+     """Live old result sets mapped into the new id space.
  
--    Duplicate tokens are preserved because term frequency depends on them.
--    """
--    raise NotImplementedError("normalize_tokens is not implemented yet")
-+def _checksum(index):
+-    Expected sets use the raw term view the v1 index served, so
+-    the comparison measures the new index against what users
+-    actually received before the migration.
++    Expected sets apply the same v2 normalization as the new
++    index, because recall equivalence is defined over canonical
++    terms: a synonym surface form in an old document or in the
++    query must match its canonical term on both sides.
+     """
+-    bundle = V1Bundle(old)
+-    raw_sets = bundle.raw_term_sets()
++    tokenizer = Tokenizer("tok-v2", new.get("synonyms", {}))
+     id_map = new["id_map"]
++    live_terms = [
++        (id_map[str(doc["id"])], set(tokenizer.normalize(doc["tokens"])))
++        for doc in old["docs"] if not doc["deleted"]
++    ]
+     expected = []
+     for query in queries:
+-        terms = {str(term).strip().lower() for term in query}
+-        terms.discard("")
+-        matched = set()
+-        for old_id, doc_terms in raw_sets.items():
+-            if terms & doc_terms:
+-                matched.add(id_map[str(old_id)])
+-        expected.append(matched)
++        terms = set(tokenizer.normalize(query))
++        expected.append({new_id for new_id, doc_terms in live_terms
++                         if terms & doc_terms})
+     return expected
+ 
+ 
+@@ -45,7 +44,7 @@ def shadow_compare(old, new, queries):
+     """Compare live-document result sets before and after migration."""
+     expected_sets = _expected_sets(old, new, queries)
+     ranker = BM25Ranker(new)
+-    full_k = new["stats"]["doc_count"]
++    full_k = max(1, new["stats"]["doc_count"])
+     mismatches = []
+     for position, query in enumerate(queries):
+         actual = {hit["doc_id"]
+diff --git a/workspace/app/dual_indexer.py b/workspace/app/dual_indexer.py
+index 9c82648..4f99af2 100644
+--- a/workspace/app/dual_indexer.py
++++ b/workspace/app/dual_indexer.py
+@@ -39,7 +39,7 @@ class DualIndexer:
+         return {
+             "old_id": doc["id"],
+             "tokens": tokens,
+-            "length": len(doc["tokens"]),
++            "length": len(tokens),
+             "category": doc["category"],
+             "popularity": doc["popularity"],
+             "features": [float(value) for value in doc["features"]],
+@@ -57,16 +57,17 @@ class DualIndexer:
+         return record
+ 
+     def apply_delete(self, old_id):
+-        """Record a delete event observed during the window.
++        """Remove a staged document when a delete event arrives.
+ 
+-        The delete is counted for the watermark and the operator
+-        report. Staged copies are reconciled when the finished
+-        bundle is assembled.
++        A tombstone observed during the dual-write window must
++        delete the staged copy in the same step, or the document
++        resurrects when the alias moves to the new index.
+         """
++        existed = self._staged.pop(old_id, None) is not None
+         self.applied_events += 1
+         self.deletes += 1
+         self.watermark = self.applied_events
+-        return old_id in self._staged
++        return existed
+ 
+     def apply_batch(self, docs):
+         """Apply one scanner batch of live documents.
+@@ -105,14 +106,15 @@ class DualIndexer:
+     def stats_preview(self):
+         """Term statistics preview derived from staged records.
+ 
+-        Frequencies accumulate every occurrence, matching the raw
+-        counts the v1 writer stored, so the preview can be diffed
+-        against the finished bundle statistics during drift checks.
++        Frequencies count documents per term, matching the
++        document frequencies the finished bundle carries, so the
++        preview can be diffed against bundle statistics during
++        drift checks.
+         """
+         frequencies = Counter()
+         total_length = 0
+         for record in self.staged_docs():
+-            frequencies.update(record["tokens"])
++            frequencies.update(set(record["tokens"]))
+             total_length += record["length"]
+         count = len(self._staged)
+         return {
+diff --git a/workspace/app/feature_store.py b/workspace/app/feature_store.py
+index dad5408..c40cd73 100644
+--- a/workspace/app/feature_store.py
++++ b/workspace/app/feature_store.py
+@@ -24,24 +24,31 @@ def vector_norm(vector):
+ def normalize_vector(vector):
+     """Scale one feature row to unit length for storage.
+ 
+-    Rows are divided by their squared length, matching the scale
+-    the v1 feature writer used for its similarity precomputation.
+-    A zero row stays zero rather than raising.
++    Rows are divided by their Euclidean length so stored rows
++    are unit vectors and direction is the only signal left. A
++    zero row stays zero rather than raising.
+     """
+     row = [float(value) for value in vector]
+-    scale = sum(value * value for value in row)
+-    if scale > 0:
+-        row = [value / scale for value in row]
++    norm = vector_norm(row)
++    if norm > 0:
++        vector = [x / norm for x in row]
++        return vector
+     return row
+ 
+ 
+ def cosine(left, right):
+     """Cosine similarity between two feature rows.
+ 
+-    Stored rows are expected to be unit length, so the dot
+-    product is returned as the similarity score.
++    Norms are divided out explicitly so rows stored unnormalized
++    by another writer still rank by direction, and a zero row
++    scores zero against everything instead of raising.
+     """
+-    return sum(a * b for a, b in zip(left, right))
++    seed_norm = vector_norm(left)
++    norm = vector_norm(right)
++    if seed_norm == 0 or norm == 0:
++        return 0.0
++    dot = sum(a * b for a, b in zip(left, right))
++    return dot / (seed_norm * norm)
+ 
+ 
+ class FeatureStore:
+@@ -75,23 +82,25 @@ class FeatureStore:
+         return 0
+ 
+     def recommend(self, seed_doc_id, k=5):
+-        """Rank documents by cosine similarity to the seed row.
++        """Rank other documents by cosine similarity to the seed.
+ 
+-        The seed document is part of the scored set and callers
+-        filter it out of the presentation layer. Ties keep the
+-        order rows were stored in.
++        The seed never recommends itself, ties break by ascending
++        document id, and a non-positive k returns no hits.
+         """
+         if seed_doc_id not in self._features:
+             raise ValueError("unknown seed document")
++        if k <= 0:
++            return []
+         seed = self._features[seed_doc_id]
+         scored = []
+         for doc_id in self._features:
++            if doc_id == seed_doc_id:
++                continue
+             score = cosine(seed, self._features[doc_id])
+             scored.append((doc_id, score))
+-        scored.sort(key=lambda item: -item[1])
+-        ranked = scored[:k] if k > 0 else scored
++        scored.sort(key=lambda item: (-item[1], item[0]))
+         return [{"doc_id": doc_id, "score": score}
+-                for doc_id, score in ranked]
++                for doc_id, score in scored[:k]]
+ 
+     def nearest(self, vector, k=5, exclude=None):
+         """Rank rows against an ad hoc query vector."""
+diff --git a/workspace/app/inverted_index_v1.py b/workspace/app/inverted_index_v1.py
+index 03e075d..bb9d6ed 100644
+--- a/workspace/app/inverted_index_v1.py
++++ b/workspace/app/inverted_index_v1.py
+@@ -55,26 +55,15 @@ class V1Bundle:
+         return list(self._docs)
+ 
+     def live_docs(self):
+-        """Live documents in segment storage order.
++        """Live documents in ascending old-id order.
+ 
+-        Segment order is how the backfill has always walked the
+-        bundle, so downstream staging inherits it. Callers that
+-        need a different order sort for themselves.
++        The new id space is assigned in this order, so every
++        consumer downstream, scanner, dual indexer and builder,
++        inherits one deterministic ordering instead of storage
++        history. Tombstones never enter the live view.
+         """
+-        ordered = []
+-        seen = set()
+-        for segment in self._segments:
+-            for doc_id in segment.get("doc_ids", []):
+-                doc = self._by_id.get(doc_id)
+-                if doc is None or doc_id in seen:
+-                    continue
+-                seen.add(doc_id)
+-                if not doc["deleted"]:
+-                    ordered.append(doc)
+-        for doc in self._docs:
+-            if doc["id"] not in seen and not doc["deleted"]:
+-                ordered.append(doc)
+-        return ordered
++        return sorted((d for d in self._docs if not d["deleted"]),
++                      key=lambda d: d["id"])
+ 
+     def tombstones(self):
+         """Documents carrying a delete marker, in stored order."""
+diff --git a/workspace/app/inverted_index_v2.py b/workspace/app/inverted_index_v2.py
+index de52447..e60fa34 100644
+--- a/workspace/app/inverted_index_v2.py
++++ b/workspace/app/inverted_index_v2.py
+@@ -27,23 +27,23 @@ from .feature_store import normalize_vector
+ def checksum_payload(index):
+     """Checksum stamped into the bundle at build time.
+ 
+-    The digest covers the serialized bundle with the checksum
+-    field present as a placeholder, matching the v1 segment
+-    writer, so a reader can recompute it the same way.
++    The digest covers the canonical JSON payload without the
++    checksum field itself, with sorted keys and compact
++    separators, so any reader can recompute it from the bundle
++    alone and detect tampering.
+     """
+-    payload = dict(index)
+-    payload["checksum"] = "pending"
+-    text = json.dumps(payload, ensure_ascii=True)
+-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 +    payload = {k: v for k, v in index.items() if k != "checksum"}
-+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"),
-+                           ensure_ascii=True)
++    canonical = json.dumps(payload, sort_keys=True,
++                           separators=(",", ":"), ensure_ascii=True)
 +    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
  
  
- def build_v2(old):
--    """Build the complete v2 index from a v1 bundle without mutating it."""
--    raise NotImplementedError("build_v2 is not implemented yet")
-+    if old.get("version") != 1:
-+        raise ValueError("expected a v1 segment bundle")
-+    synonyms = dict(old.get("target_synonyms", {}))
-+    live = sorted((d for d in old["docs"] if not d["deleted"]),
-+                  key=lambda d: d["id"])
-+    id_map = {str(doc["id"]): new_id for new_id, doc in enumerate(live)}
-+    docs = []
-+    postings_map = defaultdict(list)
-+    df = Counter()
-+    total_length = 0
-+    for new_id, doc in enumerate(live):
-+        tokens = normalize_tokens(doc["tokens"], synonyms)
-+        counts = Counter(tokens)
-+        for term in sorted(counts):
-+            postings_map[term].append([new_id, counts[term]])
-+            df[term] += 1
-+        total_length += len(tokens)
-+        docs.append({
-+            "id": new_id,
-+            "old_id": doc["id"],
-+            "tokens": tokens,
-+            "length": len(tokens),
-+            "category": doc["category"],
-+            "popularity": doc["popularity"],
-+        })
-+    features = {}
-+    for new_id, doc in enumerate(live):
-+        vector = [float(x) for x in doc["features"]]
-+        norm = math.sqrt(sum(x * x for x in vector))
-+        if norm > 0:
-+            vector = [x / norm for x in vector]
-+        features[str(new_id)] = vector
-+    segment_count = max(1, len(old.get("segments", [])) or 1)
-+    segments = [{"segment_id": s, "doc_ids": []} for s in range(segment_count)]
-+    for doc in docs:
-+        segments[doc["id"] % segment_count]["doc_ids"].append(doc["id"])
-+    index = {
-+        "format": "segment-bundle",
-+        "version": 2,
-+        "tokenizer": "tok-v2",
-+        "synonyms_version": 2,
-+        "synonyms": synonyms,
-+        "id_map": id_map,
-+        "docs": docs,
-+        "doc_values": {
-+            "category": [d["category"] for d in docs],
-+            "popularity": [d["popularity"] for d in docs],
-+            "length": [d["length"] for d in docs],
-+        },
-+        "terms": sorted(postings_map),
-+        "postings": {t: postings_map[t] for t in sorted(postings_map)},
-+        "stats": {
-+            "doc_count": len(docs),
+ class V2Builder:
+     """Assemble a v2 bundle from staged dual-indexer records."""
+ 
+-    def __init__(self, synonyms, segment_count=1, stale_stats=None):
++    def __init__(self, synonyms, segment_count=1):
+         self.synonyms = dict(synonyms)
+         self.segment_count = max(1, segment_count)
+-        self.stale_stats = stale_stats
+         self._records = []
+ 
+     def add_record(self, record):
+@@ -71,27 +71,32 @@ class V2Builder:
+     def _postings(self, docs):
+         postings_map = defaultdict(list)
+         for doc in docs:
+-            for term in sorted(set(doc["tokens"])):
+-                postings_map[term].append([doc["id"], 1])
++            counts = Counter(doc["tokens"])
++            for term in sorted(counts):
++                postings_map[term].append([doc["id"], counts[term]])
+         return postings_map
+ 
+     def _statistics(self, docs, postings_map):
+-        if self.stale_stats:
+-            return copy.deepcopy(self.stale_stats)
++        # Statistics are recomputed from the live documents in
++        # this bundle. Stored v1 statistics count tombstones and
++        # raw surface forms, so reusing them would drift every
++        # BM25 score the bundle serves.
+         total_length = sum(doc["length"] for doc in docs)
++        df = Counter()
++        for doc in docs:
++            for term in set(doc["tokens"]):
++                df[term] += 1
+         return {
+             "doc_count": len(docs),
+-            "avgdl": total_length / len(docs),
+-            "df": {term: len(postings_map[term])
+-                   for term in sorted(postings_map)},
 +            "avgdl": (total_length / len(docs)) if docs else 0.0,
 +            "df": {t: df[t] for t in sorted(df)},
-+        },
-+        "features": features,
-+        "cache": {},
-+        "cache_namespace": "v2",
-+        "segments": segments,
-+    }
-+    index["checksum"] = _checksum(index)
-+    return index
+         }
  
+     def _segments(self, docs):
+         segments = [{"segment_id": s, "doc_ids": []}
+                     for s in range(self.segment_count)]
+         for doc in docs:
+-            bucket = doc["old_id"] % self.segment_count
+-            segments[bucket]["doc_ids"].append(doc["old_id"])
++            segments[doc["id"] % self.segment_count]["doc_ids"].append(doc["id"])
+         return segments
  
+     def finalize(self):
+@@ -130,15 +135,53 @@ class V2Builder:
  def verify_v2(index):
--    """Return True for a consistent v2 index, else raise ValueError."""
--    raise NotImplementedError("verify_v2 is not implemented yet")
-+    if index.get("version") != 2:
-+        raise ValueError("index version is not 2")
-+    if index.get("checksum") != _checksum(index):
-+        raise ValueError("index checksum mismatch")
+     """Return True for a consistent v2 index, else raise ValueError.
+ 
+-    The gate checks the bundle version and recomputes the build
+-    checksum. Structural agreement between columns, postings and
+-    statistics is covered by the drift report operators review
+-    before cutover.
++    The gate recomputes the checksum and then checks structural
++    agreement: contiguous ids, aligned columns and feature rows,
++    sorted terms and postings, statistics that match the
++    postings, a segment layout partitioning the new ids exactly
++    once, and the v2 cache namespace.
+     """
+     if index.get("version") != 2:
+         raise ValueError("index version is not 2")
+     if index.get("checksum") != checksum_payload(index):
+         raise ValueError("index checksum mismatch")
 +    docs = index["docs"]
 +    if [d["id"] for d in docs] != list(range(len(docs))):
 +        raise ValueError("document ids are not contiguous")
++    columns = index["doc_values"]
 +    for column in ("category", "popularity", "length"):
-+        if len(index["doc_values"][column]) != len(docs):
++        if len(columns[column]) != len(docs):
 +            raise ValueError("doc_values column is misaligned: " + column)
++    if columns["category"] != [d["category"] for d in docs]:
++        raise ValueError("category column disagrees with documents")
++    if columns["popularity"] != [d["popularity"] for d in docs]:
++        raise ValueError("popularity column disagrees with documents")
++    if columns["length"] != [d["length"] for d in docs]:
++        raise ValueError("length column disagrees with documents")
 +    if sorted(index["features"], key=int) != [str(d["id"]) for d in docs]:
 +        raise ValueError("feature rows do not align with documents")
++    if index["terms"] != sorted(index["postings"]):
++        raise ValueError("terms are not the sorted posting dictionary")
 +    expected_df = {}
 +    for term, posting in index["postings"].items():
 +        ids = [entry[0] for entry in posting]
@@ -138,120 +486,127 @@
 +        raise ValueError("document frequencies disagree with postings")
 +    if index["stats"]["doc_count"] != len(docs):
 +        raise ValueError("doc_count disagrees with documents")
-+    return True
++    total_length = sum(d["length"] for d in docs)
++    expected_avgdl = (total_length / len(docs)) if docs else 0.0
++    if index["stats"]["avgdl"] != expected_avgdl:
++        raise ValueError("avgdl disagrees with documents")
++    seen = [doc_id for segment in index["segments"]
++            for doc_id in segment["doc_ids"]]
++    if sorted(seen) != list(range(len(docs))):
++        raise ValueError("segments do not partition the new ids")
++    if index.get("cache_namespace") != "v2":
++        raise ValueError("cache namespace is not v2")
+     return True
  
  
- def bm25_search(index, query_tokens, k=10):
--    """Rank v2 documents with BM25 (k1=1.5, b=0.75), ties by doc id."""
--    raise NotImplementedError("bm25_search is not implemented yet")
-+    if k <= 0 or not index["docs"]:
-+        return []
-+    terms = sorted(set(normalize_tokens(query_tokens, index.get("synonyms", {}))))
-+    doc_count = index["stats"]["doc_count"]
-+    avgdl = index["stats"]["avgdl"] or 1.0
-+    lengths = index["doc_values"]["length"]
-+    scores = defaultdict(float)
-+    for term in terms:
-+        posting = index["postings"].get(term, [])
-+        df = index["stats"]["df"].get(term, 0)
-+        if not posting or df == 0:
-+            continue
-+        idf = math.log(1.0 + (doc_count - df + 0.5) / (df + 0.5))
-+        for doc_id, tf in posting:
-+            denom = tf + K1 * (1.0 - B + B * lengths[doc_id] / avgdl)
-+            scores[doc_id] += idf * (tf * (K1 + 1.0)) / denom
-+    ranked = sorted(((doc_id, score) for doc_id, score in scores.items()
-+                     if score > 0),
-+                    key=lambda item: (-item[1], item[0]))
-+    return [{"doc_id": doc_id, "score": score} for doc_id, score in ranked[:k]]
- 
- 
- def recommend(index, seed_doc_id, k=5):
--    """Rank other documents by cosine similarity of migrated features."""
--    raise NotImplementedError("recommend is not implemented yet")
-+    features = index["features"]
-+    if str(seed_doc_id) not in features:
-+        raise ValueError("unknown seed document")
-+    if k <= 0:
-+        return []
-+    seed = features[str(seed_doc_id)]
-+    seed_norm = math.sqrt(sum(x * x for x in seed)) or 1.0
-+    scored = []
-+    for key, vector in features.items():
-+        doc_id = int(key)
-+        if doc_id == seed_doc_id:
-+            continue
-+        norm = math.sqrt(sum(x * x for x in vector)) or 1.0
-+        dot = sum(a * b for a, b in zip(seed, vector))
-+        scored.append((doc_id, dot / (seed_norm * norm)))
-+    scored.sort(key=lambda item: (-item[1], item[0]))
-+    return [{"doc_id": doc_id, "score": score} for doc_id, score in scored[:k]]
- 
- 
- def shadow_compare(old, new, queries):
--    """Compare live-document result sets before and after migration."""
--    raise NotImplementedError("shadow_compare is not implemented yet")
-+    synonyms = new.get("synonyms", {})
-+    id_map = new["id_map"]
-+    live_terms = [(id_map[str(doc["id"])],
-+                   set(normalize_tokens(doc["tokens"], synonyms)))
-+                  for doc in old["docs"] if not doc["deleted"]]
-+    mismatches = []
-+    for position, query in enumerate(queries):
-+        terms = set(normalize_tokens(query, synonyms))
-+        expected = {new_id for new_id, doc_terms in live_terms
-+                    if terms & doc_terms}
-+        actual = {hit["doc_id"] for hit in
-+                  bm25_search(new, query, k=max(1, new["stats"]["doc_count"]))}
-+        if expected != actual:
-+            mismatches.append(position)
-+    return {
-+        "query_count": len(queries),
-+        "mismatch_count": len(mismatches),
-+        "mismatches": mismatches,
-+        "ok": len(mismatches) == 0,
-+    }
- 
- 
- def cache_key(version, query_tokens, synonyms=None):
--    """Build a version-namespaced cache key from normalized query terms."""
--    raise NotImplementedError("cache_key is not implemented yet")
-+    terms = sorted(set(normalize_tokens(query_tokens, synonyms or {})))
-+    return "v{}:".format(version) + " ".join(terms)
- 
- 
- def cutover(state, new_index):
--    """Switch serving to a verified v2 index and invalidate the cache."""
--    raise NotImplementedError("cutover is not implemented yet")
-+    verify_v2(new_index)
-+    return {
-+        "serving_version": 2,
-+        "cache": {},
-+        "history": list(state.get("history", [])) + ["cutover:v1->v2"],
-+        "index_checksum": new_index["checksum"],
-+    }
- 
- 
- def rollback(state, old_index):
--    """Switch serving back to the v1 bundle and invalidate the cache."""
--    raise NotImplementedError("rollback is not implemented yet")
-+    if old_index.get("version") != 1:
-+        raise ValueError("rollback target is not a v1 bundle")
-+    return {
-+        "serving_version": 1,
-+        "cache": {},
-+        "history": list(state.get("history", [])) + ["rollback:v2->v1"],
-+        "index_checksum": None,
-+    }
- 
- 
- def migrate_and_cutover(old, queries):
--    """Build v2, shadow-compare it, and cut over only on a clean report."""
--    raise NotImplementedError("migrate_and_cutover is not implemented yet")
-+    new_index = build_v2(old)
-+    report = shadow_compare(old, new_index, queries)
+diff --git a/workspace/app/migrate.py b/workspace/app/migrate.py
+index 62f5653..aa295c3 100644
+--- a/workspace/app/migrate.py
++++ b/workspace/app/migrate.py
+@@ -73,7 +73,6 @@ def build_v2(old):
+     builder = V2Builder(
+         bundle.synonyms,
+         segment_count=bundle.segment_count,
+-        stale_stats=bundle.stale_stats,
+     )
+     builder.add_records(dual.staged_docs())
+     return builder.finalize()
+@@ -118,6 +117,8 @@ def migrate_and_cutover(old, queries):
+     """Build v2, shadow-compare it, and cut over only on a clean report."""
+     new_index = build_v2(old)
+     report = shadow_compare(old, new_index, queries)
 +    if not report["ok"]:
 +        raise RuntimeError("shadow comparison reported mismatches")
-+    state = cutover({"serving_version": 1, "cache": dict(old.get("cache", {})),
-+                     "history": []}, new_index)
-+    return {"index": new_index, "shadow": report, "state": state}
+     state = cutover(
+         {"serving_version": 1, "cache": dict(old.get("cache", {})),
+          "history": []},
+diff --git a/workspace/app/query_api.py b/workspace/app/query_api.py
+index 969eb07..851f257 100644
+--- a/workspace/app/query_api.py
++++ b/workspace/app/query_api.py
+@@ -35,10 +35,12 @@ class QueryService:
+     def cache_key(self, query_tokens):
+         """Namespaced cache key for one query against this index.
+ 
+-        Keys are built under the v1 namespace the serving layer
+-        has always used, so warm entries survive the migration.
++        Keys carry the version of the index being served, so an
++        answer cached under one version can never be served for
++        a query against the other.
+         """
+-        return self.tokenizer.cache_key(1, query_tokens)
++        return self.tokenizer.cache_key(
++            self.index.get("version", 2), query_tokens)
+ 
+     def search(self, query_tokens, k=10, use_cache=True):
+         """Ranked hits for one query, cached by normalized terms."""
+diff --git a/workspace/app/storage_adapter.py b/workspace/app/storage_adapter.py
+index fb505bd..f79d7e8 100644
+--- a/workspace/app/storage_adapter.py
++++ b/workspace/app/storage_adapter.py
+@@ -251,11 +251,19 @@ class InMemoryStore:
+         return sorted(self._cache_keys)
+ 
+     def swap_alias(self, version, checksum):
+-        """Move the alias and record the transition.
++        """Move the alias, invalidate cached answers, record both.
+ 
+-        Registered cache keys stay registered across the move so
+-        warm entries can be reused under the new version.
++        Cache entries belong to the namespace and id space of the
++        version that produced them, so an alias move drops every
++        registered key instead of carrying answers across.
+         """
++        dropped = len(self._cache_keys)
++        self._cache_keys = set()
++        self.invalidations.append({
++            "namespace": "v{}".format(version),
++            "reason": "alias move",
++            "dropped_keys": dropped,
++        })
+         self._alias = {
+             "serving_version": version,
+             "index_checksum": checksum,
+diff --git a/workspace/app/tokenizer.py b/workspace/app/tokenizer.py
+index da61083..71c40fc 100644
+--- a/workspace/app/tokenizer.py
++++ b/workspace/app/tokenizer.py
+@@ -87,24 +87,27 @@ class Tokenizer:
+     def normalize(self, tokens):
+         """Normalize document tokens under this profile.
+ 
+-        Legacy behaviour carried over from the v1 writer: the
+-        synonym table is consulted with the surface form as stored
+-        and duplicate terms collapse, matching how the old segment
+-        writer deduplicated its term dictionary.
++        Cleanup order is strip, lower-case, then synonym mapping,
++        so upper-case and padded surface forms land on the same
++        canonical term as their stored form. Duplicates survive
++        because term frequency is counted from this stream.
+         """
+         out = []
+         for token in tokens:
+-            surface = str(token).strip()
+-            mapped = self.graph.as_dict().get(surface, surface)
+-            cleaned = mapped.lower()
++            cleaned = str(token).strip().lower()
+             if not cleaned:
+                 continue
+-            out.append(cleaned)
+-        return list(dict.fromkeys(out))
++            out.append(self.graph.resolve(cleaned))
++        return out
+ 
+     def normalize_query(self, tokens):
+-        """Normalize query tokens for scoring and cache keys."""
+-        return self.normalize(tokens)
++        """Normalize query tokens for scoring and cache keys.
++
++        Query terms are de-duplicated and sorted, so a repeated
++        term scores once and every spelling of the same query
++        produces the same cache key.
++        """
++        return sorted(set(self.normalize(tokens)))
+ 
+     def tokenize_text(self, text):
+         """Split free text into normalized terms."""
