@@ -63,6 +63,6 @@ test_verify_rejects_tampered_statistics (test_outputs.StatsSearchTests.test_veri
 test_verify_rejects_wrong_version (test_outputs.StatsSearchTests.test_verify_rejects_wrong_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 57 tests in 1.072s
+Ran 57 tests in 1.066s
 
 OK (skipped=6)

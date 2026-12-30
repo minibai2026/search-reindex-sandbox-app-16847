@@ -1,4 +1,4 @@
-reference solve_exit=0 suite_exit=0 tests_run=57 duration_seconds=1.549
+reference solve_exit=0 suite_exit=0 tests_run=57 duration_seconds=1.579
 reference migration installed into workspace/app/
-alternative solve_exit=0 suite_exit=0 tests_run=57 duration_seconds=1.233
+alternative solve_exit=0 suite_exit=0 tests_run=57 duration_seconds=1.274
 alternative migration installed into workspace/app/

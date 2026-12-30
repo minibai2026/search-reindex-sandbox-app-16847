@@ -7,10 +7,10 @@
   "replay_command": "sh checkpoints/m2/verify.sh",
   "expected": "exit 0 with every listed check passing",
   "last_run": {
-    "timestamp": "2026-12-30T17:29:47.369997+00:00",
+    "timestamp": "2026-12-30T18:06:27.962359+00:00",
     "tests_run": 15,
     "exit_code": 0,
-    "duration_ms": 124,
+    "duration_ms": 125,
     "summary": "reference strategy replay, 15 checks in this stage"
   }
 }

@@ -2,7 +2,7 @@
   "mutants_total": 32,
   "mutants_killed": 32,
   "kill_rate": 1.0,
-  "duration_seconds": 44.43,
+  "duration_seconds": 44.749,
   "mutants": [
     {
       "mutant": "version-field",
@@ -10,7 +10,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.419
+      "duration_seconds": 1.446
     },
     {
       "mutant": "tokenizer-version",
@@ -18,7 +18,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.545
+      "duration_seconds": 1.51
     },
     {
       "mutant": "synonym-version",
@@ -26,7 +26,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.517
+      "duration_seconds": 1.615
     },
     {
       "mutant": "id-order-reversed",
@@ -34,7 +34,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.51
+      "duration_seconds": 1.547
     },
     {
       "mutant": "tombstones-kept",
@@ -42,7 +42,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 0.447
+      "duration_seconds": 0.49
     },
     {
       "mutant": "no-lowercasing",
@@ -50,7 +50,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.384
+      "duration_seconds": 1.399
     },
     {
       "mutant": "no-synonym-mapping",
@@ -58,7 +58,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.37
+      "duration_seconds": 1.33
     },
     {
       "mutant": "duplicates-dropped",
@@ -66,7 +66,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.58
+      "duration_seconds": 1.501
     },
     {
       "mutant": "df-double-counted",
@@ -74,7 +74,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.444
+      "duration_seconds": 1.406
     },
     {
       "mutant": "avgdl-wrong-denominator",
@@ -82,7 +82,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.467
+      "duration_seconds": 1.523
     },
     {
       "mutant": "term-frequency-flattened",
@@ -90,7 +90,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.508
+      "duration_seconds": 1.534
     },
     {
       "mutant": "terms-reversed",
@@ -98,7 +98,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.496
+      "duration_seconds": 1.459
     },
     {
       "mutant": "features-not-normalized",
@@ -106,7 +106,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.539
+      "duration_seconds": 1.486
     },
     {
       "mutant": "cache-retained",
@@ -114,7 +114,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.505
+      "duration_seconds": 1.49
     },
     {
       "mutant": "cache-namespace-stale",
@@ -122,7 +122,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.457
+      "duration_seconds": 1.51
     },
     {
       "mutant": "segment-dropped",
@@ -130,7 +130,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 0.395
+      "duration_seconds": 0.404
     },
     {
       "mutant": "segment-old-ids",
@@ -138,7 +138,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.468
+      "duration_seconds": 1.487
     },
     {
       "mutant": "checksum-constant",
@@ -146,7 +146,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.505
+      "duration_seconds": 1.543
     },
     {
       "mutant": "verify-always-true",
@@ -154,7 +154,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.527
+      "duration_seconds": 1.563
     },
     {
       "mutant": "bm25-k1-changed",
@@ -162,7 +162,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.522
+      "duration_seconds": 1.537
     },
     {
       "mutant": "bm25-b-removed",
@@ -170,7 +170,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.518
+      "duration_seconds": 1.437
     },
     {
       "mutant": "idf-formula-changed",
@@ -178,7 +178,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.457
+      "duration_seconds": 1.464
     },
     {
       "mutant": "bm25-tie-break-reversed",
@@ -186,7 +186,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.514
+      "duration_seconds": 1.511
     },
     {
       "mutant": "bm25-k-overflow",
@@ -194,7 +194,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.52
+      "duration_seconds": 1.517
     },
     {
       "mutant": "recommend-seed-included",
@@ -202,7 +202,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.478
+      "duration_seconds": 1.51
     },
     {
       "mutant": "cosine-denominator-dropped",
@@ -210,7 +210,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.482
+      "duration_seconds": 1.529
     },
     {
       "mutant": "shadow-always-ok",
@@ -218,7 +218,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.526
+      "duration_seconds": 1.544
     },
     {
       "mutant": "cache-key-version-dropped",
@@ -226,7 +226,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.483
+      "duration_seconds": 1.544
     },
     {
       "mutant": "cutover-cache-retained",
@@ -234,7 +234,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.496
+      "duration_seconds": 1.475
     },
     {
       "mutant": "rollback-stays-on-v2",
@@ -242,7 +242,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.478
+      "duration_seconds": 1.508
     },
     {
       "mutant": "doc-values-length-shifted",
@@ -250,7 +250,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 1.434
+      "duration_seconds": 1.452
     },
     {
       "mutant": "scanner-skips-document",
@@ -258,7 +258,7 @@
       "killed": true,
       "exit_code": 1,
       "tests_run": 57,
-      "duration_seconds": 0.436
+      "duration_seconds": 0.47
     }
   ]
 }

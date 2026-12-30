@@ -1,0 +1,524 @@
+diff --git a/workspace/app/bm25_ranker.py b/workspace/app/bm25_ranker.py
+index 37ce801..1cb52e7 100644
+--- a/workspace/app/bm25_ranker.py
++++ b/workspace/app/bm25_ranker.py
+@@ -1,122 +1,74 @@
+-"""BM25 ranking over a built v2 bundle.
+-
+-Ranking reads three things from the bundle: postings with term
+-frequencies, the document length column, and corpus statistics
+-(document count, average document length, document frequencies).
+-All three are v2 definitions. If any one of them still describes
+-the v1 corpus, scores drift even though the formula is unchanged,
+-which is why the migration rebuilds statistics instead of copying
+-them and why this ranker reads statistics from the bundle it was
+-handed rather than recomputing its own.
+-
+-The scoring contract is fixed: k1 of 1.5, b of 0.75, inverse
+-document frequency log(1 + (N - df + 0.5) / (df + 0.5)), query
+-terms normalized and de-duplicated, only positive scores returned,
+-ties broken by ascending document id, and a non-positive k
+-returning no hits at all.
+-"""
++"""BM25 ranking over live v2 postings and corpus statistics."""
+ import math
+ from collections import defaultdict
+ 
+-from .tokenizer import Tokenizer
++from .tokenizer import normalize_tokens
+ 
+ K1 = 1.5
+ B = 0.75
+ 
+ 
++def inverse_document_frequency(doc_count, df):
++    """Return the smoothed BM25 inverse document frequency."""
++    return math.log(1.0 + (doc_count - df + 0.5) / (df + 0.5))
++
++
+ class BM25Ranker:
+-    """BM25 scorer bound to one built index bundle."""
++    """Score normalized query terms against a v2 bundle."""
+ 
+     def __init__(self, index, k1=K1, b=B):
+         self.index = index
+         self.k1 = k1
+         self.b = b
+-        self.tokenizer = Tokenizer(
+-            index.get("tokenizer", "tok-v2"), index.get("synonyms", {}))
+-
+-    @property
+-    def doc_count(self):
+-        return self.index["stats"]["doc_count"]
+-
+-    @property
+-    def avgdl(self):
+-        return self.index["stats"]["avgdl"] or 1.0
+-
+-    def idf(self, df):
+-        """Inverse document frequency for one term.
+-
+-        The weight follows the ranker configuration recorded
+-        with the bundle statistics.
+-        """
+-        doc_count = self.doc_count
+-        return math.log((doc_count - df + 0.5) / (df + 0.5))
+-
+-    def term_score(self, tf, doc_length, df):
+-        """BM25 contribution of one term in one document."""
+-        denominator = tf + self.k1 * (
+-            1.0 - self.b + self.b * doc_length / self.avgdl)
+-        return self.idf(df) * (tf * (self.k1 + 1.0)) / denominator
+-
+-    def search(self, query_tokens, k=10):
+-        """Return the top k documents for one query.
+-
+-        Query terms are normalized through the bundle synonym
+-        graph before scoring, and only the top k hits are
+-        returned in ranked order.
+-        """
+-        if not self.index.get("docs"):
+-            return []
+-        terms = self.tokenizer.normalize(query_tokens)
+-        lengths = self.index["doc_values"]["length"]
++        self.stats = index["stats"]
++        self.doc_count = self.stats["doc_count"]
++        self.avgdl = self.stats["avgdl"]
++        self.lengths = index["doc_values"]["length"]
++        self.postings = index["postings"]
++        self.synonyms = index.get("synonyms", {})
++
++    def idf(self, term):
++        """Return the inverse document frequency of a canonical term."""
++        df = self.stats["df"].get(term, 0)
++        return inverse_document_frequency(self.doc_count, df)
++
++    def score(self, query_tokens):
++        """Accumulate one BM25 contribution per distinct query term."""
++        if self.doc_count <= 0 or self.avgdl <= 0:
++            return {}
++        terms = sorted(set(normalize_tokens(query_tokens, self.synonyms)))
+         scores = defaultdict(float)
+         for term in terms:
+-            posting = self.index["postings"].get(term, [])
+-            df = self.index["stats"]["df"].get(term, 0)
+-            if not posting or df == 0:
++            postings = self.postings.get(term, ())
++            if not postings:
+                 continue
+-            for doc_id, tf in posting:
+-                scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
+-        ranked = sorted(scores.items(),
+-                        key=lambda item: (-item[1], -item[0]))
+-        selected = ranked[:k] if k > 0 else ranked
+-        return [{"doc_id": doc_id, "score": score}
+-                for doc_id, score in selected]
+-
+-    def explain(self, query_tokens, doc_id):
+-        """Per-term score breakdown for one document and query."""
+-        terms = sorted(set(self.tokenizer.normalize(query_tokens)))
+-        lengths = self.index["doc_values"]["length"]
+-        rows = []
+-        total = 0.0
+-        for term in terms:
+-            posting = dict(
+-                (entry[0], entry[1])
+-                for entry in self.index["postings"].get(term, []))
+-            tf = posting.get(doc_id, 0)
+-            df = self.index["stats"]["df"].get(term, 0)
+-            contribution = 0.0
+-            if tf and df:
+-                contribution = self.term_score(tf, lengths[doc_id], df)
+-            total += contribution
+-            rows.append({
+-                "term": term,
+-                "tf": tf,
+-                "df": df,
+-                "idf": self.idf(df) if df else 0.0,
+-                "contribution": contribution,
+-            })
+-        return {"doc_id": doc_id, "score": total, "terms": rows}
++            weight = self.idf(term)
++            for doc_id, tf in postings:
++                if tf <= 0:
++                    continue
++                dl = self.lengths[doc_id]
++                normalization = self.k1 * (
++                    1.0 - self.b + self.b * dl / self.avgdl)
++                scores[doc_id] += weight * (
++                    tf * (self.k1 + 1.0) / (tf + normalization))
++        return dict(scores)
+ 
+-    def matching_doc_ids(self, query_tokens):
+-        """Every document containing any normalized query term."""
+-        terms = set(self.tokenizer.normalize(query_tokens))
+-        matched = set()
+-        for term in terms:
+-            for doc_id, _tf in self.index["postings"].get(term, []):
+-                matched.add(doc_id)
+-        return matched
++    def search(self, query_tokens, k=10):
++        """Return positive scores ordered by score and ascending id."""
++        if k <= 0:
++            return []
++        scores = self.score(query_tokens)
++        ranked = sorted(
++            ((doc_id, score) for doc_id, score in scores.items()
++             if score > 0.0),
++            key=lambda item: (-item[1], item[0]),
++        )
++        return [{"doc_id": doc_id, "score": score}
++                for doc_id, score in ranked[:k]]
+ 
+ 
+-def search_index(index, query_tokens, k=10):
+-    """Convenience wrapper around BM25Ranker.search."""
++def bm25_search(index, query_tokens, k=10):
++    """Search a v2 index using the contract BM25 parameters."""
++    if k <= 0:
++        return []
+     return BM25Ranker(index).search(query_tokens, k=k)
+diff --git a/workspace/app/dual_indexer.py b/workspace/app/dual_indexer.py
+index d181657..7fcae3f 100644
+--- a/workspace/app/dual_indexer.py
++++ b/workspace/app/dual_indexer.py
+@@ -1,20 +1,9 @@
+ """Dual-write staging indexer for the migration window.
+ 
+-While the v1 index keeps serving traffic, every live document is
+-written a second time into a v2 staging area under the new
+-tokenizer and synonym graph. Deletes travel the same path: a
+-tombstone observed during the window must remove the staged copy,
+-or the document resurrects at cutover. The staging area therefore
+-behaves like a small index of its own, with upsert and delete
+-events, a watermark of applied events, and a preview of the term
+-statistics the finished bundle will carry.
+-
+-Staged records are the hand-off to the v2 builder. They already
+-carry normalized tokens, category, popularity and the raw feature
+-row, so the builder only assigns new ids and assembles columns,
+-postings and statistics. Anything wrong in a staged record, such
+-as a length measured before normalization, is baked into every
+-column the builder derives from it.
++Live records are staged under their old ids using the v2 tokenizer.
++Deletes remove staged records immediately. Assembly receives the
++remaining records in ascending old-id order, independently of batch
++boundaries and event arrival order.
+ """
+ from collections import Counter
+ 
+@@ -26,9 +15,8 @@ class DualIndexer:
+ 
+     def __init__(self, synonyms, segment_count=1):
+         self.tokenizer = Tokenizer("tok-v2", synonyms)
+-        self.segment_count = max(1, segment_count)
++        self.segment_count = segment_count
+         self._staged = {}
+-        self._order = []
+         self.applied_events = 0
+         self.upserts = 0
+         self.deletes = 0
+@@ -39,17 +27,18 @@ class DualIndexer:
+         return {
+             "old_id": doc["id"],
+             "tokens": tokens,
+-            "length": len(doc["tokens"]),
++            "length": len(tokens),
+             "category": doc["category"],
+             "popularity": doc["popularity"],
+             "features": [float(value) for value in doc["features"]],
+         }
+ 
+     def apply_upsert(self, doc):
+-        """Stage one live document under the v2 definitions."""
++        """Stage a live document or reconcile a tombstone."""
++        if doc.get("deleted", False):
++            self.apply_delete(doc["id"])
++            return None
+         record = self._stage_record(doc)
+-        if record["old_id"] not in self._staged:
+-            self._order.append(record["old_id"])
+         self._staged[record["old_id"]] = record
+         self.applied_events += 1
+         self.upserts += 1
+@@ -57,27 +46,21 @@ class DualIndexer:
+         return record
+ 
+     def apply_delete(self, old_id):
+-        """Record a delete event observed during the window.
+-
+-        The delete is counted for the watermark and the operator
+-        report, and staged state is reconciled at assembly time.
+-        """
++        """Remove a staged document and advance the event watermark."""
++        removed = self._staged.pop(old_id, None)
+         self.applied_events += 1
+         self.deletes += 1
+         self.watermark = self.applied_events
+-        return old_id in self._staged
++        return removed is not None
+ 
+     def apply_batch(self, docs):
+-        """Apply one scanner batch of live documents.
+-
+-        Batches carry live documents only; the bundle reader owns
+-        the tombstone filter, so staging trusts the batch. Delete
+-        events observed during the dual-write window arrive
+-        through apply_delete and replay instead, which keeps one
+-        gate responsible for keeping tombstones out of the new
+-        index and makes that gate directly testable.
+-        """
+-        return [self.apply_upsert(doc) for doc in docs]
++        """Apply a scanner batch and return its staged live records."""
++        records = []
++        for doc in docs:
++            record = self.apply_upsert(doc)
++            if record is not None:
++                records.append(record)
++        return records
+ 
+     def replay(self, events):
+         """Replay an event log of upsert and delete dictionaries."""
+@@ -92,22 +75,15 @@ class DualIndexer:
+         return self.report()
+ 
+     def staged_docs(self):
+-        """Staged records in first-upsert order."""
+-        return [self._staged[old_id] for old_id in self._order
+-                if old_id in self._staged]
++        """Live staged records in ascending old-id order."""
++        return [self._staged[old_id] for old_id in self.staged_ids()]
+ 
+     def staged_ids(self):
+-        """Old ids currently present in staging, in staged order."""
+-        return [old_id for old_id in self._order
+-                if old_id in self._staged]
++        """Old ids currently present in staging, in ascending order."""
++        return sorted(self._staged)
+ 
+     def stats_preview(self):
+-        """Term statistics preview derived from staged records.
+-
+-        Frequencies accumulate from the staged records, so the
+-        preview can be diffed against the finished bundle
+-        statistics during drift checks.
+-        """
++        """Term frequencies and normalized lengths of staged records."""
+         frequencies = Counter()
+         total_length = 0
+         for record in self.staged_docs():
+diff --git a/workspace/app/inverted_index_v1.py b/workspace/app/inverted_index_v1.py
+index 498fde3..28dcf76 100644
+--- a/workspace/app/inverted_index_v1.py
++++ b/workspace/app/inverted_index_v1.py
+@@ -1,18 +1,7 @@
+ """Reader and validator for the v1 segment bundle.
+ 
+-The v1 bundle is the migration source of truth, but only parts of
+-it can be trusted. The document records themselves are authoritative:
+-ids, raw tokens, tombstone flags, categories, popularity scores and
+-feature rows all carry over. The derived parts are not. Segment
+-layout reflects storage history rather than id order, stored
+-statistics count tombstoned documents and raw surface forms, and
+-the cache holds answers in the old id space under the old
+-namespace.
+-
+-This module keeps that distinction explicit. Callers ask for live
+-documents, tombstones, segments or the stale statistics snapshot
+-by name, and the validation report states which invariants the
+-bundle actually satisfies before any migration work starts.
++Document records are authoritative. Stored statistics, segment
++ordering and cached answers must not determine the v2 id space.
+ """
+ import copy
+ 
+@@ -55,25 +44,11 @@ class V1Bundle:
+         return list(self._docs)
+ 
+     def live_docs(self):
+-        """Live documents in segment storage order.
+-
+-        Documents are walked in the order the bundle stores
+-        them, and downstream staging inherits that walk order.
+-        """
+-        ordered = []
+-        seen = set()
+-        for segment in self._segments:
+-            for doc_id in segment.get("doc_ids", []):
+-                doc = self._by_id.get(doc_id)
+-                if doc is None or doc_id in seen:
+-                    continue
+-                seen.add(doc_id)
+-                if not doc["deleted"]:
+-                    ordered.append(doc)
+-        for doc in self._docs:
+-            if doc["id"] not in seen and not doc["deleted"]:
+-                ordered.append(doc)
+-        return ordered
++        """Live records in ascending old-id order for v2 assignment."""
++        return sorted(
++            (doc for doc in self._docs if not doc["deleted"]),
++            key=lambda doc: doc["id"],
++        )
+ 
+     def tombstones(self):
+         """Documents carrying a delete marker, in stored order."""
+diff --git a/workspace/app/inverted_index_v2.py b/workspace/app/inverted_index_v2.py
+index ca8a5f8..3c872c2 100644
+--- a/workspace/app/inverted_index_v2.py
++++ b/workspace/app/inverted_index_v2.py
+@@ -1,21 +1,4 @@
+-"""Builder and verifier for the v2 inverted index bundle.
+-
+-The v2 bundle is a self-describing artifact. It records the
+-tokenizer and synonym versions it was built with, the id map from
+-the old id space, normalized documents, columnar document values
+-aligned with the new ids, sorted terms with postings, corpus
+-statistics, L2-normalized feature rows, an empty cache under the
+-v2 namespace, a segment layout partitioning the new ids, and a
+-checksum over the canonical payload. A reader that trusts the
+-bundle for ranking needs every one of those pieces to describe
+-the same corpus.
+-
+-The builder assembles the bundle from staged dual-indexer records
+-in staged order. The verifier is the gate cutover relies on: it
+-recomputes the checksum and checks that ids, columns, feature
+-rows, postings and statistics all agree with each other before
+-the alias is allowed to move.
+-"""
++"""Builder and verifier for the v2 inverted index bundle."""
+ import copy
+ import hashlib
+ import json
+@@ -25,14 +8,10 @@ from .feature_store import normalize_vector
+ 
+ 
+ def checksum_payload(index):
+-    """Checksum stamped into the bundle at build time.
+-
+-    The digest covers the serialized bundle payload, so a
+-    reader can recompute it from the bundle alone.
+-    """
++    """Hash the canonical payload excluding the checksum itself."""
+     payload = dict(index)
+-    payload["checksum"] = "pending"
+-    text = json.dumps(payload, ensure_ascii=True)
++    payload.pop("checksum", None)
++    text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+ 
+ 
+@@ -57,11 +36,12 @@ class V2Builder:
+     def _documents(self):
+         docs = []
+         for new_id, record in enumerate(self._records):
++            tokens = list(record["tokens"])
+             docs.append({
+                 "id": new_id,
+                 "old_id": record["old_id"],
+-                "tokens": list(record["tokens"]),
+-                "length": record["length"],
++                "tokens": tokens,
++                "length": len(tokens),
+                 "category": record["category"],
+                 "popularity": record["popularity"],
+             })
+@@ -70,17 +50,17 @@ class V2Builder:
+     def _postings(self, docs):
+         postings_map = defaultdict(list)
+         for doc in docs:
+-            for term in sorted(set(doc["tokens"])):
+-                postings_map[term].append([doc["id"], 1])
++            frequencies = Counter(doc["tokens"])
++            for term, frequency in sorted(frequencies.items()):
++                postings_map[term].append([doc["id"], frequency])
+         return postings_map
+ 
+     def _statistics(self, docs, postings_map):
+-        if self.stale_stats:
+-            return copy.deepcopy(self.stale_stats)
++        doc_count = len(docs)
+         total_length = sum(doc["length"] for doc in docs)
+         return {
+-            "doc_count": len(docs),
+-            "avgdl": total_length / len(docs),
++            "doc_count": doc_count,
++            "avgdl": total_length / doc_count if doc_count else 0.0,
+             "df": {term: len(postings_map[term])
+                    for term in sorted(postings_map)},
+         }
+@@ -90,11 +70,12 @@ class V2Builder:
+                     for s in range(self.segment_count)]
+         for doc in docs:
+             bucket = doc["old_id"] % self.segment_count
+-            segments[bucket]["doc_ids"].append(doc["old_id"])
++            segments[bucket]["doc_ids"].append(doc["id"])
+         return segments
+ 
+     def finalize(self):
+         """Build the complete v2 bundle dictionary."""
++        self._records.sort(key=lambda record: record["old_id"])
+         docs = self._documents()
+         postings_map = self._postings(docs)
+         features = {}
+@@ -127,15 +108,52 @@ class V2Builder:
+ 
+ 
+ def verify_v2(index):
+-    """Return True for a consistent v2 index, else raise ValueError.
+-
+-    The gate checks the bundle version and recomputes the
+-    build checksum before the bundle may serve traffic.
+-    """
+-    if index.get("version") != 2:
++    """Return True for a consistent v2 index, else raise ValueError."""
++    if not isinstance(index, dict) or index.get("version") != 2:
+         raise ValueError("index version is not 2")
+-    if index.get("checksum") != checksum_payload(index):
+-        raise ValueError("index checksum mismatch")
++    try:
++        if index.get("checksum") != checksum_payload(index):
++            raise ValueError("index checksum mismatch")
++        docs = index["docs"]
++        count = len(docs)
++        expected_ids = list(range(count))
++        if [doc["id"] for doc in docs] != expected_ids:
++            raise ValueError("non-contiguous document ids")
++        old_ids = [doc["old_id"] for doc in docs]
++        if old_ids != sorted(set(old_ids)):
++            raise ValueError("invalid old document order")
++        expected_map = {str(doc["old_id"]): doc["id"] for doc in docs}
++        if index["id_map"] != expected_map:
++            raise ValueError("misaligned id map")
++        for doc in docs:
++            if doc["length"] != len(doc["tokens"]):
++                raise ValueError("incorrect document length")
++        for field in ("category", "popularity", "length"):
++            if index["doc_values"][field] != [doc[field] for doc in docs]:
++                raise ValueError("misaligned document values")
++        if set(index["features"]) != {str(i) for i in expected_ids}:
++            raise ValueError("misaligned feature rows")
++        if len({len(row) for row in index["features"].values()}) > 1:
++            raise ValueError("inconsistent feature dimensions")
++        builder = V2Builder(index["synonyms"])
++        expected_postings = builder._postings(docs)
++        if index["terms"] != sorted(expected_postings):
++            raise ValueError("incorrect term dictionary")
++        if index["postings"] != dict(expected_postings):
++            raise ValueError("incorrect or unsorted postings")
++        expected_stats = builder._statistics(docs, expected_postings)
++        if index["stats"] != expected_stats:
++            raise ValueError("inconsistent corpus statistics")
++        segment_ids = [doc_id for segment in index["segments"]
++                       for doc_id in segment["doc_ids"]]
++        if sorted(segment_ids) != expected_ids:
++            raise ValueError("invalid segment partition")
++        if (index["tokenizer"] != "tok-v2" or
++                index["synonyms_version"] != 2 or
++                index["cache_namespace"] != "v2"):
++            raise ValueError("invalid v2 metadata")
++    except (KeyError, TypeError, IndexError, AttributeError) as error:
++        raise ValueError("malformed v2 index") from error
+     return True
+ 
+ 

@@ -2,7 +2,7 @@ starting state (nop)
 command: python3 -B -m unittest discover -s tests -v
 exit_code: 1
 tests_run: 57
-duration_seconds: 0.494
+duration_seconds: 0.583
 
 test_live_drivers_are_real_and_closed_in_finally (test_anti_cheat.AntiCheatTests.test_live_drivers_are_real_and_closed_in_finally) ... ok
 test_migration_does_not_mutate_the_old_bundle (test_anti_cheat.AntiCheatTests.test_migration_does_not_mutate_the_old_bundle) ... ok
@@ -69,22 +69,22 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 349, in test_migrate_and_cutover_end_to_end
     result = migrate_and_cutover(self.old, [["car"], ["phones"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/migrate.py", line 120, in migrate_and_cutover
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/migrate.py", line 120, in migrate_and_cutover
     report = shadow_compare(old, new_index, queries)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/migrate.py", line 99, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/migrate.py", line 99, in shadow_compare
     return drift_verifier.shadow_compare(old, new, queries)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/drift_verifier.py", line 51, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/drift_verifier.py", line 51, in shadow_compare
     for hit in ranker.search(query, k=full_k)}
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 78, in search
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 78, in search
     scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 58, in term_score
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 58, in term_score
     return self.idf(df) * (tf * (self.k1 + 1.0)) / denominator
            ^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 52, in idf
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 52, in idf
     return math.log((doc_count - df + 0.5) / (df + 0.5))
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: math domain error
@@ -96,19 +96,19 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 292, in test_shadow_compare_detects_a_missing_posting
     report = shadow_compare(self.old, broken, [["car"], ["road"]])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/migrate.py", line 99, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/migrate.py", line 99, in shadow_compare
     return drift_verifier.shadow_compare(old, new, queries)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/drift_verifier.py", line 51, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/drift_verifier.py", line 51, in shadow_compare
     for hit in ranker.search(query, k=full_k)}
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 78, in search
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 78, in search
     scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 58, in term_score
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 58, in term_score
     return self.idf(df) * (tf * (self.k1 + 1.0)) / denominator
            ^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 52, in idf
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 52, in idf
     return math.log((doc_count - df + 0.5) / (df + 0.5))
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: math domain error
@@ -120,19 +120,19 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 281, in test_shadow_compare_is_clean_after_migration
     report = shadow_compare(self.old, self.new,
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/migrate.py", line 99, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/migrate.py", line 99, in shadow_compare
     return drift_verifier.shadow_compare(old, new, queries)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/drift_verifier.py", line 51, in shadow_compare
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/drift_verifier.py", line 51, in shadow_compare
     for hit in ranker.search(query, k=full_k)}
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 78, in search
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 78, in search
     scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 58, in term_score
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 58, in term_score
     return self.idf(df) * (tf * (self.k1 + 1.0)) / denominator
            ^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 52, in idf
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 52, in idf
     return math.log((doc_count - df + 0.5) / (df + 0.5))
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: math domain error
@@ -153,19 +153,19 @@ Traceback (most recent call last):
   File "/home/hatch/work/search-reindex-sandbox-app/tests/test_outputs.py", line 198, in test_bm25_ties_break_by_document_id
     hits = bm25_search(build_v2(old), ["car"])
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/migrate.py", line 89, in bm25_search
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/migrate.py", line 89, in bm25_search
     return query_api.search_index(index, query_tokens, k=k)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/query_api.py", line 88, in search_index
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/query_api.py", line 88, in search_index
     return BM25Ranker(index).search(query_tokens, k=k)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 78, in search
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 78, in search
     scores[doc_id] += self.term_score(tf, lengths[doc_id], df)
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 58, in term_score
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 58, in term_score
     return self.idf(df) * (tf * (self.k1 + 1.0)) / denominator
            ^^^^^^^^^^^^
-  File "/tmp/reindex-check-aft8620c/workspace/app/bm25_ranker.py", line 52, in idf
+  File "/tmp/reindex-check-54fi2e2f/workspace/app/bm25_ranker.py", line 52, in idf
     return math.log((doc_count - df + 0.5) / (df + 0.5))
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: math domain error
@@ -492,6 +492,6 @@ Traceback (most recent call last):
 AssertionError: 99 != 1
 
 ----------------------------------------------------------------------
-Ran 57 tests in 0.345s
+Ran 57 tests in 0.386s
 
 FAILED (failures=27, errors=5, skipped=6)
