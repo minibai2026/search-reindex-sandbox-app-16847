@@ -2,24 +2,35 @@
   "postgres_image": true,
   "redis_image": true,
   "database_init_mount": true,
-  "redis_config_mount": true,
-  "internal_network": true,
+  "pg_isready_healthcheck": true,
+  "redis_ping_healthcheck": true,
+  "api_health_endpoint": true,
+  "internal_bridge_network": true,
+  "verify_no_network_mode_none": true,
+  "verify_live_env": true,
+  "verify_depends_healthy": true,
+  "solve_mounts_only_workspace": true,
   "published_ports": false,
   "dockerfile_copy_lines": [
-    "COPY instruction.md ./",
-    "COPY workspace/ ./workspace/"
+    "COPY requirements.lock ./",
+    "COPY workspace/ ./workspace/",
+    "COPY db/init/ ./db/init/",
+    "COPY fixtures/ ./fixtures/",
+    "COPY instruction.md ./"
   ],
-  "dockerfile_copies_only_starting_code": true,
+  "dockerfile_copies_only_allowed": true,
+  "dockerfile_installs_lock": true,
+  "lock_pins_drivers": true,
   "dockerignore_excludes": [
     "tests",
     "solution",
     "checkpoints",
     "verification",
     "milestones",
-    "environment"
+    "audit"
   ],
-  "docker_daemon_available": false,
+  "docker_cli_present": false,
   "container_build_attempted": false,
-  "container_build_note": "Verification records daemon availability and does not claim a container build it did not run. The compose path is exercised on hosts with a daemon and the pinned images present.",
+  "container_build_note": "Verification records daemon availability and does not claim a container build it did not run. The compose verify path is exercised on hosts with a daemon and the pinned images present.",
   "ok": true
 }

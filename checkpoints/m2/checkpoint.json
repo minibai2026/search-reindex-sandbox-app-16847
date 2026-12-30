@@ -1,19 +1,16 @@
 {
   "checkpoint": "M2",
   "checkpoint_dir": "checkpoints/m2",
+  "verify_script": "checkpoints/m2/verify.sh",
   "cumulative_checks": 28,
   "scope": "live-only statistics, canonical checksum, strict verification, BM25 formula, ties and blank queries",
-  "replay_command": "python3 -m unittest tests.test_outputs.StatsSearchTests -v",
+  "replay_command": "sh checkpoints/m2/verify.sh",
   "expected": "exit 0 with every listed check passing",
   "last_run": {
-    "timestamp": "2026-12-30T05:02:09.703084+00:00",
+    "timestamp": "2026-12-30T17:29:47.369997+00:00",
     "tests_run": 15,
     "exit_code": 0,
-    "duration_ms": 113,
-    "wait_ms": 113,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "tokens_metered": false,
+    "duration_ms": 124,
     "summary": "reference strategy replay, 15 checks in this stage"
   }
 }

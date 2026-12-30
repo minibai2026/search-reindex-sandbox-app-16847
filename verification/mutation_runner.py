@@ -1,9 +1,9 @@
 """Semantic mutants applied to the reference repair strategy.
 
 Each entry rewrites one behaviour-bearing line in one module of
-the reference tree. The orchestrator overlays the mutated module
-onto a clean starting workspace, runs the full grading suite in
-isolation, and records whether the suite rejects the mutant. A
+the reference-patched tree. The orchestrator overlays the mutated
+module onto a clean reference workspace, runs the full grading
+suite in isolation, and records whether the suite rejects it. A
 mutant that survives means the suite cannot see that behaviour,
 which is exactly what this gate exists to catch.
 """

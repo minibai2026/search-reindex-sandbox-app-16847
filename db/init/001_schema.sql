@@ -1,8 +1,7 @@
--- Schema for the search reindex sandbox bundle store.
--- Runs once on first database initialisation through the Postgres
--- entrypoint init directory. The table shapes mirror
--- workspace/app/storage_adapter.py so the in-memory bundle and the
--- persisted bundle describe the same corpus.
+-- Single initialisation script for the search reindex bundle store.
+-- Runs once on first PostgreSQL 16.4 database initialisation
+-- through the entrypoint init directory. Schema and seed rows
+-- live in this one file so the database shape has one source.
 
 CREATE TABLE IF NOT EXISTS synonym_graph (
     surface TEXT PRIMARY KEY,
@@ -83,3 +82,33 @@ CREATE INDEX IF NOT EXISTS documents_category_idx
     ON documents (category);
 CREATE INDEX IF NOT EXISTS documents_new_id_idx
     ON documents (new_id);
+
+INSERT INTO synonym_graph (surface, canonical) VALUES
+    ('autos', 'car'),
+    ('automobile', 'car'),
+    ('phones', 'phone'),
+    ('mobiles', 'phone'),
+    ('bikes', 'bicycle'),
+    ('laptops', 'notebook'),
+    ('movies', 'film'),
+    ('songs', 'track')
+ON CONFLICT (surface) DO UPDATE SET canonical = EXCLUDED.canonical;
+
+INSERT INTO alias_state (alias_name, serving_version, index_checksum)
+VALUES ('search', 1, NULL)
+ON CONFLICT (alias_name) DO NOTHING;
+
+INSERT INTO segments (segment_id, index_version, doc_ids) VALUES
+    (0, 1, '[]'::jsonb),
+    (1, 1, '[]'::jsonb),
+    (2, 1, '[]'::jsonb),
+    (3, 1, '[]'::jsonb),
+    (4, 1, '[]'::jsonb),
+    (5, 1, '[]'::jsonb),
+    (6, 1, '[]'::jsonb),
+    (7, 1, '[]'::jsonb)
+ON CONFLICT (index_version, segment_id) DO NOTHING;
+
+INSERT INTO cache_invalidations (namespace, reason)
+VALUES ('v1', 'initialisation')
+ON CONFLICT DO NOTHING;

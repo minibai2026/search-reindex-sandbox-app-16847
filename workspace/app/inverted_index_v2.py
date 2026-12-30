@@ -27,9 +27,8 @@ from .feature_store import normalize_vector
 def checksum_payload(index):
     """Checksum stamped into the bundle at build time.
 
-    The digest covers the serialized bundle with the checksum
-    field present as a placeholder, matching the v1 segment
-    writer, so a reader can recompute it the same way.
+    The digest covers the serialized bundle payload, so a
+    reader can recompute it from the bundle alone.
     """
     payload = dict(index)
     payload["checksum"] = "pending"
@@ -130,10 +129,8 @@ class V2Builder:
 def verify_v2(index):
     """Return True for a consistent v2 index, else raise ValueError.
 
-    The gate checks the bundle version and recomputes the build
-    checksum. Structural agreement between columns, postings and
-    statistics is covered by the drift report operators review
-    before cutover.
+    The gate checks the bundle version and recomputes the
+    build checksum before the bundle may serve traffic.
     """
     if index.get("version") != 2:
         raise ValueError("index version is not 2")

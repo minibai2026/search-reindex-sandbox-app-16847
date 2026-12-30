@@ -1,0 +1,11 @@
+{
+  "src_files": 18,
+  "src_bytes": 100839,
+  "orphan_modules": [],
+  "duplicate_files": [],
+  "duplicate_line_rate": 0.1673,
+  "sql_files": [
+    "db/init/001_schema.sql"
+  ],
+  "ok": true
+}

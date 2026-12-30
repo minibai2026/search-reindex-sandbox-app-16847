@@ -1,2 +1,3 @@
-reference patch exit_code=0 result_matches=True 
-alternative patch exit_code=0 result_matches=True 
+reference patch apply_check exit_code=0 
+alternative patch apply_check exit_code=0 
+patch similarity=0.0506 reference_bytes=24921 alternative_bytes=21451

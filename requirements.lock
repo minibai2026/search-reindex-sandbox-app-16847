@@ -1,0 +1,9 @@
+# Pinned runtime drivers for the live Postgres and Redis services.
+# Direct dependencies: pg8000 (BSD-3-Clause) and redis (MIT).
+# Transitive pins below keep the image build reproducible.
+pg8000==1.31.2
+redis==5.2.1
+asn1crypto==1.5.1
+python-dateutil==2.9.0.post0
+scramp==1.5.0
+six==1.16.0

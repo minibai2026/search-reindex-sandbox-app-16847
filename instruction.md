@@ -12,8 +12,14 @@ resumable batches, `dual_indexer` stages normalized records,
 `feature_store` serve reads, `drift_verifier` shadow-compares old
 and new recall, `alias_router` owns cutover and rollback,
 `query_api` is the cached read facade, `storage_adapter` mirrors
-the bundle into Postgres and Redis shapes, and `migrate` wires
-everything into the public contract below.
+the bundle into Postgres and Redis shapes, `db_client` connects
+to live Postgres through the pinned pg8000 driver, `cache_client`
+connects to live Redis through the pinned redis-py client,
+`http_service` serves the application over a real TCP HTTP
+socket, and `migrate` wires everything into the public contract
+below. The entrypoint in `app/__main__.py` imports and runs every
+module, and its HTTP callbacks resolve the public migration
+functions at call time.
 
 Run `python3 -m app` from `workspace/` to inspect the starting
 state. The system runs end to end, but its output drifts from the
@@ -21,10 +27,40 @@ contract: definitions that must change together, such as token
 cleanup, id assignment order, corpus statistics, feature scaling
 and cache namespacing, still follow v1 habits in places, and each
 one contaminates the modules downstream of it. Find the coupled
-defects and repair the system, in whichever modules they live,
-using only the Python standard library and no file or network
-access from migration code. Keep the public functions in
+defects and repair the system, in whichever modules they live.
+The Python standard library plus the two pinned drivers in
+`requirements.lock`, `pg8000==1.31.2` and `redis==5.2.1`, are
+the allowed imports. Keep the public functions in
 `app/migrate.py` and their signatures intact.
+
+## Live services
+
+The compose stack runs five services on one internal bridge
+network with no published ports. The `db` service is
+`postgres:16.4-alpine`, initialised by the single script
+`db/init/001_schema.sql` and probed with `pg_isready`. The
+`cache` service is `redis:7.2-alpine`, probed with
+`redis-cli ping`. The `api` service runs `python3 -B -m app
+serve` on port 8080 inside the network and exposes `GET
+/health`, `GET /summary`, `GET /stats`, `GET /search`, `GET
+/recommend` and `POST /migrate`. The health endpoint runs a real
+Postgres `SELECT 1` through `pg8000.dbapi` and a real Redis
+`PING` through `redis.Redis` whenever `PGHOST` and `REDIS_HOST`
+are configured. Migration through the service persists the built
+bundle into Postgres in one transaction and caches search answers
+in Redis under the v2 namespace with a bounded TTL. The `solve`
+service mounts only the starting workspace. The `verify` service
+waits for the database, cache and api healthchecks, then runs
+the full suite with `REQUIRE_LIVE_INFRA=1`, including live
+integration checks that read persisted rows, Redis keys and TTL
+values, and HTTP responses directly.
+
+Build and verify in one command, then tear the stack down cleanly:
+
+```bash
+docker compose build --no-cache && docker compose run --rm verify
+docker compose down -v --remove-orphans
+```
 
 ## The v1 bundle
 
@@ -93,9 +129,13 @@ tombstoned documents and raw tokens, so they must never be reused.
 
 ## Constraints
 
-Work offline. Do not read grading material, hardcode fixture ids or
-expected rankings, open files, or import anything outside the standard
-library. Held-out bundles and queries use different seeds and sizes,
-so the implementation must follow the contract rather than the sample
-data. Empty and fully tombstoned bundles must still produce a valid
-v2 index with zero documents and zero average length.
+Work offline inside the internal compose network. Do not read
+grading material, hardcode fixture ids or expected rankings, or
+import anything outside the standard library and the two pinned
+drivers named above. Database and cache access goes through the
+live client modules, and every connection closes in a finally
+block. Held-out bundles and queries use different seeds and
+sizes, so the implementation must follow the contract rather
+than the sample data. Empty and fully tombstoned bundles must
+still produce a valid v2 index with zero documents and zero
+average length.

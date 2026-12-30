@@ -1,0 +1,12 @@
+{
+  "description": "Replay query shapes for the search reindex sandbox",
+  "queries": [
+    ["car", "road"],
+    ["phones", "screen"],
+    ["bikes", "city"],
+    ["laptops", "keyboard"],
+    ["movies", "music"],
+    ["search", "ranking", "index"]
+  ],
+  "synonym_surfaces": ["autos", "phones", "bikes", "laptops", "movies"]
+}

@@ -7,11 +7,12 @@ scripts create, the parameterised statements a writer would use
 to persist a built bundle, and the Redis keyspace layout for the
 version-namespaced query cache.
 
-Only the Python standard library is used. No database driver is
-imported and no connection is opened from migration code, which
-keeps the offline grading path free of third-party packages and
-their licences. Statements are returned as text plus parameter
-tuples, ready for any driver the operator chooses to attach.
+Live execution lives in db_client, which connects through the
+pg8000 DB-API driver when PGHOST is configured, and in
+cache_client, which connects through redis-py when REDIS_HOST is
+configured. This module stays the shape contract: statements are
+returned as text plus parameter tuples in pg8000 format style,
+ready for the live client to execute inside a transaction.
 """
 import json
 
@@ -105,7 +106,7 @@ def upsert_document_statement(doc, new_id):
         "INSERT INTO documents"
         " (old_id, new_id, category, popularity, deleted,"
         " tokens, features)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s)"
+        " VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s::jsonb)"
         " ON CONFLICT (old_id) DO UPDATE SET"
         " new_id = EXCLUDED.new_id,"
         " category = EXCLUDED.category,"
@@ -210,15 +211,15 @@ def postgres_config(environment=None):
     """
     env = dict(environment or {})
     return {
-        "image": "postgres:16-alpine",
-        "host": env.get("SEARCH_DB_HOST", "db"),
-        "port": int(env.get("SEARCH_DB_PORT", "5432")),
-        "database": env.get("SEARCH_DB_NAME", "search_reindex"),
-        "user": env.get("SEARCH_DB_USER", "sandbox"),
-        "init_scripts": [
-            "environment/db/init/001_schema.sql",
-            "environment/db/init/002_seed.sql",
-        ],
+        "image": "postgres:16.4-alpine",
+        "host": env.get("PGHOST") or env.get("SEARCH_DB_HOST", "db"),
+        "port": int(env.get("PGPORT")
+                    or env.get("SEARCH_DB_PORT", "5432")),
+        "database": env.get("PGDATABASE")
+        or env.get("SEARCH_DB_NAME", "search_reindex"),
+        "user": env.get("PGUSER") or env.get("SEARCH_DB_USER", "sandbox"),
+        "driver": "pg8000.dbapi",
+        "init_scripts": ["db/init/001_schema.sql"],
     }
 
 
@@ -253,8 +254,8 @@ class InMemoryStore:
     def swap_alias(self, version, checksum):
         """Move the alias and record the transition.
 
-        Registered cache keys stay registered across the move so
-        warm entries can be reused under the new version.
+        Registered cache keys are tracked per namespace so the
+        invalidation behaviour of an alias move can be observed.
         """
         self._alias = {
             "serving_version": version,

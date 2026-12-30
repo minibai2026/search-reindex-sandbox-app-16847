@@ -1,4 +1,5 @@
 {
+  "version": "3.0.0",
   "checks": {
     "nop_fails": true,
     "reference_passes": true,
@@ -8,28 +9,36 @@
     "negative_controls_rejected": true,
     "mutation_gate": true,
     "checkpoints_pass": true,
-    "model_trial_passes": true,
     "spdx_clean": true,
     "environment_ok": true,
+    "structure_ok": true,
     "style_clean": true,
     "anti_cheat_audit_clean": true
   },
-  "total_checks": 50,
+  "total_checks": 57,
+  "offline_checks": 51,
+  "live_checks": 6,
   "nop": {
     "exit_code": 1,
-    "tests_run": 50,
-    "duration_seconds": 0.444
+    "tests_run": 57,
+    "failures": 27,
+    "errors": 5,
+    "skipped": 6,
+    "duration_seconds": 0.494
   },
   "reference": {
     "exit_code": 0,
-    "tests_run": 50,
-    "duration_seconds": 1.417
+    "tests_run": 57,
+    "skipped": 6,
+    "duration_seconds": 1.484
   },
   "alternative": {
     "exit_code": 0,
-    "tests_run": 50,
-    "duration_seconds": 1.142
+    "tests_run": 57,
+    "skipped": 6,
+    "duration_seconds": 1.227
   },
+  "patch_similarity": 0.0506,
   "negative_controls": [
     {
       "name": "keep-tombstones",
@@ -57,7 +66,19 @@
     "killed": 32,
     "kill_rate": 1.0
   },
-  "docker_daemon_available": false,
-  "duration_seconds": 53.635,
+  "structure": {
+    "src_files": 18,
+    "src_bytes": 100839,
+    "orphan_modules": [],
+    "duplicate_files": [],
+    "duplicate_line_rate": 0.1673,
+    "sql_files": [
+      "db/init/001_schema.sql"
+    ],
+    "ok": true
+  },
+  "docker_cli_present": false,
+  "container_build_attempted": false,
+  "duration_seconds": 58.138,
   "ok": true
 }

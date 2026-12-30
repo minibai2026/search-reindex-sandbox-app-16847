@@ -87,10 +87,8 @@ class Tokenizer:
     def normalize(self, tokens):
         """Normalize document tokens under this profile.
 
-        Legacy behaviour carried over from the v1 writer: the
-        synonym table is consulted with the surface form as stored
-        and duplicate terms collapse, matching how the old segment
-        writer deduplicated its term dictionary.
+        Surface forms are cleaned and mapped through the synonym
+        graph before term frequency is counted from the stream.
         """
         out = []
         for token in tokens:

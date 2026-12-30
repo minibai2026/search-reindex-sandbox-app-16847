@@ -45,8 +45,8 @@ class BM25Ranker:
     def idf(self, df):
         """Inverse document frequency for one term.
 
-        Uses the classic Robertson form carried over from the v1
-        ranker configuration.
+        The weight follows the ranker configuration recorded
+        with the bundle statistics.
         """
         doc_count = self.doc_count
         return math.log((doc_count - df + 0.5) / (df + 0.5))
@@ -61,8 +61,8 @@ class BM25Ranker:
         """Return the top k documents for one query.
 
         Query terms are normalized through the bundle synonym
-        graph. Every occurrence the caller supplied contributes,
-        matching how the v1 query parser expanded repeated terms.
+        graph before scoring, and only the top k hits are
+        returned in ranked order.
         """
         if not self.index.get("docs"):
             return []

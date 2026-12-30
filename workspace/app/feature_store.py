@@ -24,8 +24,7 @@ def vector_norm(vector):
 def normalize_vector(vector):
     """Scale one feature row to unit length for storage.
 
-    Rows are divided by their squared length, matching the scale
-    the v1 feature writer used for its similarity precomputation.
+    Rows are scaled by a length-derived factor before storage.
     A zero row stays zero rather than raising.
     """
     row = [float(value) for value in vector]
@@ -38,8 +37,8 @@ def normalize_vector(vector):
 def cosine(left, right):
     """Cosine similarity between two feature rows.
 
-    Stored rows are expected to be unit length, so the dot
-    product is returned as the similarity score.
+    The similarity score is derived from the two stored rows
+    and their lengths.
     """
     return sum(a * b for a, b in zip(left, right))
 
@@ -77,9 +76,8 @@ class FeatureStore:
     def recommend(self, seed_doc_id, k=5):
         """Rank documents by cosine similarity to the seed row.
 
-        The seed document is part of the scored set and callers
-        filter it out of the presentation layer. Ties keep the
-        order rows were stored in.
+        Documents are scored against the seed row and returned
+        in ranked order up to k entries.
         """
         if seed_doc_id not in self._features:
             raise ValueError("unknown seed document")

@@ -87,7 +87,7 @@ def _feature_row(rng, category):
 
 
 def _stale_statistics(docs):
-    """Statistics as the v1 writer stored them, tombstones included.
+    """Stored bundle statistics, tombstones included.
 
     Document frequencies use raw lower-cased tokens without the v2
     synonym mapping, the document count includes tombstones, and

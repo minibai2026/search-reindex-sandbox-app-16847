@@ -57,9 +57,8 @@ class V1Bundle:
     def live_docs(self):
         """Live documents in segment storage order.
 
-        Segment order is how the backfill has always walked the
-        bundle, so downstream staging inherits it. Callers that
-        need a different order sort for themselves.
+        Documents are walked in the order the bundle stores
+        them, and downstream staging inherits that walk order.
         """
         ordered = []
         seen = set()

@@ -1,7 +1,11 @@
-# Pinned offline runtime. No package installation step exists, so
-# the build needs nothing beyond the base image already present on
-# the host. The single-command build and clean-room run path is:
-#   docker compose build --no-cache && docker compose run --rm sandbox
+# Single-command offline container build and clean-room run path:
+#   docker compose build --no-cache && docker compose run --rm verify
+# Clean teardown, volumes included:
+#   docker compose down -v --remove-orphans
+# The image installs the pinned real drivers from requirements.lock
+# and packages only the starting business source, the database init
+# script, the fixtures and the task instruction. Grading material,
+# solution material and audit material never enter the image.
 FROM python:3.12.7-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,18 +14,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Solve container isolation: only the task statement and the
-# starting business code, fixtures included, are copied into the
-# image. The .dockerignore file excludes the same material from
-# the build context, so isolation holds at both layers.
-COPY instruction.md ./
+COPY requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.lock
+
 COPY workspace/ ./workspace/
+COPY db/init/ ./db/init/
+COPY fixtures/ ./fixtures/
+COPY instruction.md ./
 
 RUN useradd --create-home --uid 10001 sandbox \
     && chown -R sandbox:sandbox /app
 USER sandbox
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD python3 -c "from app.fixtures import make_old_index; make_old_index()"
-
-CMD ["python3", "-m", "app"]
+CMD ["python3", "-B", "-m", "app"]

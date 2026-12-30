@@ -22,9 +22,8 @@ from .tokenizer import Tokenizer
 def _expected_sets(old, new, queries):
     """Live old result sets mapped into the new id space.
 
-    Expected sets use the raw term view the v1 index served, so
-    the comparison measures the new index against what users
-    actually received before the migration.
+    Expected sets are derived from the live documents of the
+    old bundle, mapped into the new id space for comparison.
     """
     bundle = V1Bundle(old)
     raw_sets = bundle.raw_term_sets()

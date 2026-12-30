@@ -1,6 +1,0 @@
-{"event": "trial_start", "at": "2026-12-30T05:02:11.257714+00:00", "scope": "isolated workspace and solution only, no tests or checkpoints copied"}
-{"event": "solve_sh", "variant": "reference", "at": "2026-12-30T05:02:11.272577+00:00", "exit_code": 0, "stdout": "reference migration installed into workspace/app/"}
-{"event": "public_api_smoke", "variant": "reference", "at": "2026-12-30T05:02:11.423273+00:00", "exit_code": 0, "stdout": "{\"live_documents\": 452, \"recommendations\": 5, \"serving_after_cutover\": 2, \"serving_after_rollback\": 1, \"shadow_ok\": true, \"shadow_queries\": 120, \"top_hit\": 229}", "stderr": ""}
-{"event": "solve_sh", "variant": "alternative", "at": "2026-12-30T05:02:11.436981+00:00", "exit_code": 0, "stdout": "alt migration installed into workspace/app/"}
-{"event": "public_api_smoke", "variant": "alternative", "at": "2026-12-30T05:02:11.564204+00:00", "exit_code": 0, "stdout": "{\"live_documents\": 452, \"recommendations\": 5, \"serving_after_cutover\": 2, \"serving_after_rollback\": 1, \"shadow_ok\": true, \"shadow_queries\": 120, \"top_hit\": 229}", "stderr": ""}
-{"event": "trial_end", "at": "2026-12-30T05:02:11.565026+00:00", "ok": true, "duration_seconds": 0.307, "input_tokens": 0, "output_tokens": 0, "tokens_metered": false}

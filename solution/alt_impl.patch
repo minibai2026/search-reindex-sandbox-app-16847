@@ -144,7 +144,7 @@ index 62f5653..001010c 100644
 -    )
 -    return {"index": new_index, "shadow": report, "state": state}
 diff --git a/workspace/app/query_api.py b/workspace/app/query_api.py
-index 969eb07..ce6c372 100644
+index 796b408..ce6c372 100644
 --- a/workspace/app/query_api.py
 +++ b/workspace/app/query_api.py
 @@ -1,22 +1,12 @@
@@ -192,8 +192,8 @@ index 969eb07..ce6c372 100644
      def cache_key(self, query_tokens):
 -        """Namespaced cache key for one query against this index.
 -
--        Keys are built under the v1 namespace the serving layer
--        has always used, so warm entries survive the migration.
+-        Keys carry a version namespace prefix ahead of the
+-        normalized query terms.
 -        """
 -        return self.tokenizer.cache_key(1, query_tokens)
 +        """Namespaced cache key for one query against this index."""

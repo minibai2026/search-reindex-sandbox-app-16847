@@ -1,0 +1,89 @@
+{
+  "name": "search-reindex-sandbox-app",
+  "version": "3.0.0",
+  "generated_for": "pinned runtime and service dependency declaration",
+  "components": [
+    {
+      "name": "search-reindex-sandbox-app",
+      "version": "3.0.0",
+      "spdx": "MIT",
+      "origin": "original synthetic code and data",
+      "direct": true
+    },
+    {
+      "name": "python:3.12.7-slim-bookworm",
+      "version": "3.12.7",
+      "spdx": "PSF-2.0",
+      "origin": "pinned Python runtime image",
+      "direct": true
+    },
+    {
+      "name": "pg8000",
+      "version": "1.31.2",
+      "spdx": "BSD-3-Clause",
+      "origin": "Postgres DB-API driver, requirements.lock",
+      "direct": true
+    },
+    {
+      "name": "redis",
+      "version": "5.2.1",
+      "spdx": "MIT",
+      "origin": "Redis client, requirements.lock",
+      "direct": true
+    },
+    {
+      "name": "scramp",
+      "version": "1.5.0",
+      "spdx": "BSD-3-Clause",
+      "origin": "transitive dependency of pg8000",
+      "direct": false
+    },
+    {
+      "name": "asn1crypto",
+      "version": "1.5.1",
+      "spdx": "MIT",
+      "origin": "transitive dependency of scramp",
+      "direct": false
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "origin": "transitive dependency of pg8000",
+      "direct": false
+    },
+    {
+      "name": "six",
+      "version": "1.16.0",
+      "spdx": "MIT",
+      "origin": "transitive dependency of python-dateutil",
+      "direct": false
+    },
+    {
+      "name": "postgres:16.4-alpine",
+      "version": "16.4",
+      "spdx": "PostgreSQL",
+      "origin": "pinned database service image",
+      "direct": true
+    },
+    {
+      "name": "redis:7.2-alpine",
+      "version": "7.2",
+      "spdx": "BSD-3-Clause",
+      "origin": "pinned cache service image",
+      "direct": true
+    }
+  ],
+  "direct_dependencies": [
+    "pg8000==1.31.2",
+    "redis==5.2.1"
+  ],
+  "transitive_dependencies": [
+    "asn1crypto==1.5.1",
+    "python-dateutil==2.9.0.post0",
+    "scramp==1.5.0",
+    "six==1.16.0"
+  ],
+  "copyleft_statement": "Zero GPL, AGPL or LGPL components are present in the direct or transitive dependency set.",
+  "lock_file": "requirements.lock"
+}

@@ -15,10 +15,12 @@ tokenizer owns surface-form cleanup, bm25_ranker and feature_store
 serve reads, drift_verifier gates the swap, alias_router owns the
 serving state machine, query_api is the cached read facade,
 storage_adapter mirrors the bundle into Postgres and Redis shapes,
+db_client and cache_client talk to the live services over TCP,
+http_service serves the bundle over a real HTTP socket,
 and migrate wires everything into the public contract.
 """
 
-PACKAGE_VERSION = "1.0.0"
+PACKAGE_VERSION = "3.0.0"
 INDEX_FORMAT = "segment-bundle"
 TOKENIZER_V1 = "tok-v1"
 TOKENIZER_V2 = "tok-v2"
@@ -40,6 +42,9 @@ MODULES = (
     "drift_verifier",
     "query_api",
     "storage_adapter",
+    "db_client",
+    "cache_client",
+    "http_service",
     "migrate",
 )
 

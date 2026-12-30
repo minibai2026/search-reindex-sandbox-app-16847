@@ -25,4 +25,7 @@ the starting workspace.
 
 The verification entrypoint applies each patch to a clean starting
 copy, installs each strategy through `solve.sh` in an isolated
-directory, and runs the full suite against both.
+directory, and runs the full suite against both. In the compose
+stack the same patches are applied before the api image is built,
+so the live Postgres, Redis and HTTP checks exercise whichever
+strategy is installed through the injected entrypoint callbacks.

@@ -35,8 +35,8 @@ class QueryService:
     def cache_key(self, query_tokens):
         """Namespaced cache key for one query against this index.
 
-        Keys are built under the v1 namespace the serving layer
-        has always used, so warm entries survive the migration.
+        Keys carry a version namespace prefix ahead of the
+        normalized query terms.
         """
         return self.tokenizer.cache_key(1, query_tokens)
 

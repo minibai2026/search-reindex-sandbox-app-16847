@@ -1,0 +1,13 @@
+{
+  "format": "segment-bundle",
+  "from_version": 1,
+  "to_version": 2,
+  "tokenizer_from": "tok-v1",
+  "tokenizer_to": "tok-v2",
+  "cache_namespace_from": "v1",
+  "cache_namespace_to": "v2",
+  "feature_dimension": 6,
+  "default_documents": 480,
+  "default_segments": 8,
+  "default_replay_queries": 120
+}

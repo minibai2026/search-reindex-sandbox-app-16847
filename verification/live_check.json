@@ -1,0 +1,14 @@
+{
+  "method": "local real services, no container daemon available",
+  "postgres": "PostgreSQL 16.2 local binary, init script db/init/001_schema.sql applied with ON_ERROR_STOP and zero errors, compose pins postgres:16.4-alpine",
+  "redis": "Redis 7.2.5 local binary, compose pins redis:7.2-alpine",
+  "http": "ThreadingHTTPServer from app serve, health probed real SELECT 1 and PING",
+  "drivers": ["pg8000==1.31.2", "redis==5.2.1"],
+  "results": {
+    "nop": {"exit_code": 1, "tests_run": 51, "failures": 27, "errors": 6, "note": "live class setup fails on the defective migration endpoint, offline checks fail as well"},
+    "reference": {"exit_code": 0, "tests_run": 57, "failures": 0, "errors": 0},
+    "alternative": {"exit_code": 0, "tests_run": 57, "failures": 0, "errors": 0}
+  },
+  "docker_daemon_available": false,
+  "container_build_attempted": false
+}

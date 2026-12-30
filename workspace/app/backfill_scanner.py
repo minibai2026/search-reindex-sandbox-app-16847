@@ -75,8 +75,6 @@ class BackfillScanner:
             batch = documents[offset:offset + self.batch_size]
             self.cursor.batches += 1
             self.cursor.emitted += len(batch)
-            # Step over the segment boundary marker that the v1
-            # writer interleaved between stored batches.
             offset += len(batch) + 1
             self.cursor.offset = offset
             yield batch

@@ -46,9 +46,8 @@ def _renamespace_cache(cache, version):
 def cutover(state, new_index):
     """Switch serving to a verified v2 index and invalidate the cache.
 
-    Cached answers are carried into the v2 namespace so warm
-    queries stay warm across the alias move, and the history of
-    the live state records the transition in place.
+    The returned state records the transition in its history
+    together with the checksum of the index now serving.
     """
     if new_index.get("version") != 2:
         raise ValueError("cutover target is not a v2 index")

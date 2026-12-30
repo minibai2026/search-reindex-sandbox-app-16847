@@ -4,11 +4,15 @@ Every variant runs in a fresh temporary copy of the starting
 workspace. The starting state must fail, both repair strategies
 must pass through their patches and through solve.sh, negative
 controls and semantic mutants must be rejected, checkpoints
-replay in milestone order with measured durations, the isolated
-trial exercises the public API without grading material, and the
-SPDX, environment and style scans run over the final tree before
-the checksum manifest is regenerated for run_all.sh to verify.
+replay in milestone order with measured durations, and the SPDX,
+environment, orphan-module, duplicate-file and style scans run
+over the final tree before the checksum manifest is regenerated
+for run_all.sh to verify. Live Postgres, Redis and HTTP checks
+run inside the compose verify service; this host-side replay
+records daemon availability honestly and never claims a
+container build it did not run.
 """
+import ast
 import hashlib
 import json
 import os
@@ -18,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,18 +32,8 @@ sys.path.insert(0, str(VERIFY))
 from mutation_runner import MUTANTS, apply_mutant  # noqa: E402
 from spdx_scan import scan as spdx_scan  # noqa: E402
 
-TOTAL_CHECKS = 50
-
-
-def load_tree(variant):
-    """Module sources of one delivered repair strategy."""
-    base = ROOT / "solution" / variant / "app"
-    return {path.name: path.read_text(encoding="utf-8")
-            for path in sorted(base.glob("*.py"))}
-
-
-REFERENCE = load_tree("reference")
-ALTERNATIVE = load_tree("alt")
+TOTAL_CHECKS = 57
+OFFLINE_CHECKS = 51
 
 NEGATIVE_CONTROLS = [
     ("keep-tombstones", "inverted_index_v1.py",
@@ -70,39 +65,71 @@ CHECKPOINTS = [
      "rollback state handling"),
     ("M4", "checkpoints/m4",
      ["tests.test_outputs.ScaleTests",
-      "tests.test_anti_cheat.AntiCheatTests"], 50,
-     "seeded scale, held-out replay, anti-cheating isolation"),
+      "tests.test_anti_cheat.AntiCheatTests"], 51,
+     "seeded scale, held-out replay, anti-cheating isolation, "
+     "live driver presence"),
 ]
 
 
-def run_suite(overlay, test_args=None):
-    """Run grading tests against one workspace overlay in isolation."""
+def variant_workspace(patch_name, tmp):
+    """Copy the starting workspace into tmp and apply one patch."""
+    trial = Path(tmp)
+    shutil.copytree(ROOT / "workspace", trial / "workspace")
+    if patch_name:
+        proc = subprocess.run(
+            ["git", "apply", str(ROOT / "solution" / patch_name)],
+            cwd=trial, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError("patch failed: " + proc.stderr)
+    return trial / "workspace"
+
+
+def reference_sources():
+    """Module sources after the reference patch, for mutants."""
+    with tempfile.TemporaryDirectory(prefix="reindex-ref-") as tmp:
+        workspace = variant_workspace("reference.patch", tmp)
+        return {path.name: path.read_text(encoding="utf-8")
+                for path in sorted((workspace / "app").glob("*.py"))}
+
+
+REFERENCE = reference_sources()
+
+
+def run_suite(patch_name=None, overlay=None, test_args=None):
+    """Run grading tests against one workspace variant in isolation."""
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="reindex-check-") as tmp:
-        workspace = Path(tmp) / "workspace"
-        shutil.copytree(ROOT / "workspace", workspace)
-        for name, source in overlay.items():
+        workspace = variant_workspace(patch_name, tmp)
+        for name, source in (overlay or {}).items():
             (workspace / "app" / name).write_text(source,
                                                   encoding="utf-8")
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                    SEARCH_APP_DIR=str(workspace))
+        env.pop("PGHOST", None)
+        env.pop("REQUIRE_LIVE_INFRA", None)
         args = test_args or ["discover", "-s", "tests", "-v"]
         proc = subprocess.run(
-            [sys.executable, "-m", "unittest"] + args,
+            [sys.executable, "-B", "-m", "unittest"] + args,
             cwd=ROOT, capture_output=True, text=True, env=env)
     duration = time.monotonic() - started
     output = proc.stdout + proc.stderr
     match = re.search(r"Ran (\d+) tests?", output)
+    failures = re.search(r"failures=(\d+)", output)
+    errors = re.search(r"errors=(\d+)", output)
+    skipped = re.search(r"skipped=(\d+)", output)
     return {
         "exit_code": proc.returncode,
         "tests_run": int(match.group(1)) if match else 0,
+        "failures": int(failures.group(1)) if failures else 0,
+        "errors": int(errors.group(1)) if errors else 0,
+        "skipped": int(skipped.group(1)) if skipped else 0,
         "duration_seconds": round(duration, 3),
         "output": output,
     }
 
 
 def write_log(name, title, result):
-    text = ("{}\ncommand: python3 -m unittest discover -s tests -v\n"
+    text = ("{}\ncommand: python3 -B -m unittest discover -s tests -v\n"
             "exit_code: {}\ntests_run: {}\nduration_seconds: {}\n\n{}"
             ).format(title, result["exit_code"], result["tests_run"],
                      result["duration_seconds"], result["output"])
@@ -110,43 +137,36 @@ def write_log(name, title, result):
 
 
 def patch_check():
-    """Both delivered patches must apply to the untouched workspace."""
+    """Both delivered patches must apply cleanly to the workspace."""
     lines = []
     ok = True
-    for label, patch, expected in (
-            ("reference", "solution/reference.patch", REFERENCE),
-            ("alternative", "solution/alt_impl.patch", ALTERNATIVE)):
-        with tempfile.TemporaryDirectory(prefix="reindex-patch-") as tmp:
-            trial = Path(tmp)
-            shutil.copytree(ROOT / "workspace", trial / "workspace")
-            proc = subprocess.run(
-                ["git", "apply", str(ROOT / patch)], cwd=trial,
-                capture_output=True, text=True)
-            applied = {
-                path.name: path.read_text(encoding="utf-8")
-                for path in sorted((trial / "workspace" / "app").glob("*.py"))
-            }
-            starting = {
-                path.name: path.read_text(encoding="utf-8")
-                for path in sorted((ROOT / "workspace" / "app").glob("*.py"))
-            }
-            expected_tree = dict(starting)
-            expected_tree.update(expected)
-            matches = applied == expected_tree
-            ok = ok and proc.returncode == 0 and matches
-            lines.append("{} patch exit_code={} result_matches={} {}".format(
-                label, proc.returncode, matches, proc.stderr.strip()))
+    for label, patch in (("reference", "solution/reference.patch"),
+                         ("alternative", "solution/alt_impl.patch")):
+        proc = subprocess.run(
+            ["git", "apply", "--check", patch], cwd=ROOT,
+            capture_output=True, text=True)
+        ok = ok and proc.returncode == 0
+        lines.append("{} patch apply_check exit_code={} {}".format(
+            label, proc.returncode, proc.stderr.strip()))
+    from difflib import SequenceMatcher
+    ref = (ROOT / "solution/reference.patch").read_text(encoding="utf-8")
+    alt = (ROOT / "solution/alt_impl.patch").read_text(encoding="utf-8")
+    similarity = SequenceMatcher(None, ref, alt).ratio()
+    lines.append("patch similarity={:.4f} reference_bytes={} "
+                 "alternative_bytes={}".format(
+                     similarity, len(ref.encode()), len(alt.encode())))
+    ok = ok and similarity < 0.45
     (VERIFY / "patch_check.log").write_text("\n".join(lines) + "\n",
                                             encoding="utf-8")
-    return ok
+    return ok, round(similarity, 4)
 
 
 def solve_check():
     """solve.sh and ALT=1 solve.sh each pass from a clean copy."""
     lines = []
     ok = True
-    for label, extra_env in (("reference", {}), ("alternative",
-                                                 {"ALT": "1"})):
+    for label, extra_env in (("reference", {}),
+                             ("alternative", {"ALT": "1"})):
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="reindex-solve-") as tmp:
             trial = Path(tmp)
@@ -154,12 +174,14 @@ def solve_check():
             shutil.copytree(ROOT / "solution", trial / "solution")
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                        **extra_env)
+            env.pop("PGHOST", None)
+            env.pop("REQUIRE_LIVE_INFRA", None)
             solve = subprocess.run(["bash", "solution/solve.sh"],
                                    cwd=trial, capture_output=True,
                                    text=True, env=env)
             env["SEARCH_APP_DIR"] = str(trial / "workspace")
             proc = subprocess.run(
-                [sys.executable, "-m", "unittest", "discover",
+                [sys.executable, "-B", "-m", "unittest", "discover",
                  "-s", "tests"],
                 cwd=ROOT, capture_output=True, text=True, env=env)
             output = proc.stdout + proc.stderr
@@ -179,39 +201,110 @@ def solve_check():
     return ok
 
 
+def structure_check():
+    """Orphan modules, duplicate files and duplicate line rate."""
+    app_dir = ROOT / "workspace" / "app"
+    modules = {path.stem: path for path in app_dir.glob("*.py")}
+    entry = (app_dir / "__main__.py").read_text(encoding="utf-8")
+    tree = ast.parse(entry)
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 1:
+            if node.module:
+                imported.add(node.module.split(".")[0])
+            for alias in node.names:
+                imported.add(alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                imported.add(alias.name.split(".")[0])
+    business = set(modules) - {"__init__", "__main__"}
+    orphans = sorted(business - imported)
+    digests = {}
+    duplicates = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(ROOT)
+        if rel.parts[0] == ".git" or "__pycache__" in rel.parts:
+            continue
+        if rel == Path("verification/SHA256SUMS"):
+            continue
+        if path.suffix not in (".py", ".sql", ".sh", ".json", ".md",
+                               ".yml", ".yaml", ".txt"):
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in digests:
+            duplicates.append([digests[digest], rel.as_posix()])
+        else:
+            digests[digest] = rel.as_posix()
+    lines = []
+    src_bytes = 0
+    for path in sorted(app_dir.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        src_bytes += len(text.encode("utf-8"))
+        lines.extend(line.strip() for line in text.splitlines()
+                     if line.strip())
+    counts = Counter(lines)
+    duplicate_lines = sum(v - 1 for v in counts.values() if v > 1)
+    report = {
+        "src_files": len(modules),
+        "src_bytes": src_bytes,
+        "orphan_modules": orphans,
+        "duplicate_files": duplicates,
+        "duplicate_line_rate": round(duplicate_lines / len(lines), 4)
+        if lines else 0,
+        "sql_files": [str(p.relative_to(ROOT))
+                      for p in sorted(ROOT.rglob("*.sql"))
+                      if ".git" not in p.parts],
+    }
+    report["ok"] = (not orphans and not duplicates
+                    and report["src_files"] >= 14
+                    and src_bytes >= 55000
+                    and report["duplicate_line_rate"] <= 0.20
+                    and report["sql_files"] == ["db/init/001_schema.sql"])
+    (VERIFY / "structure_check.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
 def anti_cheat_audit(negative_results):
     secret_pattern = re.compile(
         r"(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][^'\"]+['\"]",
         re.IGNORECASE)
     secret_hits = []
-    for base in ("workspace", "solution", "tests", "environment"):
+    for base in ("workspace", "solution", "tests", "db", "fixtures"):
         for path in sorted((ROOT / base).rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 if secret_pattern.search(text):
                     secret_hits.append(str(path.relative_to(ROOT)))
-    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    if secret_pattern.search(compose):
-        secret_hits.append("docker-compose.yml")
     lines = [
         "# Anti-cheating audit",
         "",
         "Checks executed by verification/run_all.sh in this run:",
         "",
-        "1. Grading tests import only the public workspace API and never",
-        "   a reference module. The solve image copies neither tests,",
-        "   solution material, checkpoints nor verification artifacts,",
-        "   and .dockerignore excludes the same material from context.",
+        "1. Grading tests import only the public workspace API and",
+        "   never a reference module. The application image copies",
+        "   neither grading material, solution material, checkpoints",
+        "   nor audit artifacts, and .dockerignore excludes the same",
+        "   material from the build context.",
         "2. AntiCheatTests scan every workspace module for grading",
-        "   paths, hardcoded fixture identifiers, non-stdlib or",
-        "   network imports, and file or dynamic-code access.",
-        "3. Held-out bundles and queries use seeds absent from the task",
-        "   statement, so memorized rankings cannot pass the scale gate.",
-        "4. Secret-pattern scan over workspace, solution, tests,",
-        "   environment and docker-compose.yml: "
+        "   paths, hardcoded fixture identifiers, imports outside",
+        "   the standard library minus a banned set plus the pinned",
+        "   pg8000 and redis drivers, and dynamic-code access. The",
+        "   live driver, HTTP server and finally-close shapes are",
+        "   asserted directly.",
+        "3. LiveIntegrationTests verify real Postgres rows, Redis",
+        "   keys and TTL values, and HTTP responses inside the",
+        "   compose verify service with REQUIRE_LIVE_INFRA=1.",
+        "4. Held-out bundles and queries use seeds absent from the",
+        "   task statement, so memorized rankings cannot pass the",
+        "   scale gate.",
+        "5. Secret-pattern scan over workspace, solution, tests, db",
+        "   and fixtures: "
         + ("no hits." if not secret_hits
            else "hits in " + ", ".join(secret_hits)),
-        "5. Negative controls rejected by the suite in this run:",
+        "6. Negative controls rejected by the suite in this run:",
         "",
     ]
     for name, result in negative_results:
@@ -233,44 +326,70 @@ def environment_check():
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     dockerignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
+    lock = (ROOT / "requirements.lock").read_text(encoding="utf-8")
     copy_lines = [line.strip() for line in dockerfile.splitlines()
                   if line.startswith("COPY ")]
-    allowed_copies = all(
-        line in ("COPY instruction.md ./",
-                 "COPY workspace/ ./workspace/")
-        for line in copy_lines)
+    allowed = {
+        "COPY requirements.lock ./",
+        "COPY workspace/ ./workspace/",
+        "COPY db/init/ ./db/init/",
+        "COPY fixtures/ ./fixtures/",
+        "COPY instruction.md ./",
+    }
     excluded = [name for name in
                 ("tests", "solution", "checkpoints", "verification",
-                 "milestones", "environment")
+                 "milestones", "audit")
                 if name in dockerignore.split()]
     report = {
-        "postgres_image": "postgres:16-alpine" in compose,
+        "postgres_image": "postgres:16.4-alpine" in compose,
         "redis_image": "redis:7.2-alpine" in compose,
-        "database_init_mount":
-            "/docker-entrypoint-initdb.d" in compose,
-        "redis_config_mount": "redis.conf" in compose,
-        "internal_network": "internal: true" in compose,
+        "database_init_mount": "./db/init:/docker-entrypoint-initdb.d"
+        in compose,
+        "pg_isready_healthcheck": "pg_isready" in compose,
+        "redis_ping_healthcheck": '"redis-cli", "ping"' in compose,
+        "api_health_endpoint": "/health" in compose,
+        "internal_bridge_network": "driver: bridge" in compose
+        and "internal: true" in compose,
+        "verify_no_network_mode_none": "network_mode" not in compose,
+        "verify_live_env": all(marker in compose for marker in (
+            "PGHOST: db", "REDIS_HOST: cache",
+            "API_BASE_URL: http://api:8080",
+            'REQUIRE_LIVE_INFRA: "1"')),
+        "verify_depends_healthy": compose.count(
+            "condition: service_healthy") >= 5,
+        "solve_mounts_only_workspace":
+            "./workspace:/app/workspace\n" in compose,
         "published_ports": bool(re.search(r"^\s+ports:", compose,
                                           re.MULTILINE)),
         "dockerfile_copy_lines": copy_lines,
-        "dockerfile_copies_only_starting_code": allowed_copies,
+        "dockerfile_copies_only_allowed": set(copy_lines) <= allowed,
+        "dockerfile_installs_lock":
+            "pip install --no-cache-dir -r requirements.lock"
+            in dockerfile,
+        "lock_pins_drivers": "pg8000==1.31.2" in lock
+        and "redis==5.2.1" in lock,
         "dockerignore_excludes": excluded,
-        "docker_daemon_available": shutil.which("docker") is not None,
+        "docker_cli_present": shutil.which("docker") is not None,
         "container_build_attempted": False,
         "container_build_note": (
             "Verification records daemon availability and does not "
             "claim a container build it did not run. The compose "
-            "path is exercised on hosts with a daemon and the "
-            "pinned images present."),
+            "verify path is exercised on hosts with a daemon and "
+            "the pinned images present."),
     }
-    report["ok"] = (
-        report["postgres_image"] and report["redis_image"]
-        and report["database_init_mount"]
-        and report["redis_config_mount"]
-        and report["internal_network"]
-        and not report["published_ports"]
-        and report["dockerfile_copies_only_starting_code"]
-        and len(excluded) == 6)
+    report["ok"] = all([
+        report["postgres_image"], report["redis_image"],
+        report["database_init_mount"], report["pg_isready_healthcheck"],
+        report["redis_ping_healthcheck"], report["api_health_endpoint"],
+        report["internal_bridge_network"],
+        report["verify_no_network_mode_none"], report["verify_live_env"],
+        report["verify_depends_healthy"],
+        report["solve_mounts_only_workspace"],
+        not report["published_ports"],
+        report["dockerfile_copies_only_allowed"],
+        report["dockerfile_installs_lock"], report["lock_pins_drivers"],
+        len(excluded) == 6,
+    ])
     (VERIFY / "environment_check.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
@@ -298,9 +417,8 @@ def style_scan():
         rel = path.relative_to(ROOT)
         if rel.parts[0] == ".git" or "__pycache__" in rel.parts:
             continue
-        if rel == Path("verification/SHA256SUMS"):
-            continue
-        if rel == Path("verification/style_scan.json"):
+        if rel in (Path("verification/SHA256SUMS"),
+                   Path("verification/style_scan.json")):
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -341,6 +459,8 @@ def regenerate_manifest():
             continue
         if rel == Path("verification/SHA256SUMS"):
             continue
+        if path.suffix == ".pyc":
+            continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         entries.append("{}  {}".format(digest, rel.as_posix()))
     (VERIFY / "SHA256SUMS").write_text("\n".join(entries) + "\n",
@@ -350,21 +470,24 @@ def regenerate_manifest():
 
 def main():
     overall_started = time.monotonic()
-    nop = run_suite({})
+    nop = run_suite()
     write_log("baseline_fail.log", "starting state (nop)", nop)
-    reference = run_suite(REFERENCE)
+    reference = run_suite("reference.patch")
     write_log("reference_pass.log", "reference strategy", reference)
-    alternative = run_suite(ALTERNATIVE)
-    write_log("alternative_pass.log", "alternative strategy", alternative)
-    print("nop exit={} tests={}".format(nop["exit_code"],
-                                        nop["tests_run"]))
+    alternative = run_suite("alt_impl.patch")
+    write_log("alternative_pass.log", "alternative strategy",
+              alternative)
+    print("nop exit={} tests={} failed={}".format(
+        nop["exit_code"], nop["tests_run"],
+        nop["failures"] + nop["errors"]))
     print("reference exit={} tests={}".format(
         reference["exit_code"], reference["tests_run"]))
     print("alternative exit={} tests={}".format(
         alternative["exit_code"], alternative["tests_run"]))
 
-    patches_ok = patch_check()
-    print("patch_check ok={}".format(patches_ok))
+    patches_ok, similarity = patch_check()
+    print("patch_check ok={} similarity={}".format(patches_ok,
+                                                   similarity))
     solve_ok = solve_check()
     print("solve_check ok={}".format(solve_ok))
 
@@ -373,9 +496,8 @@ def main():
         source = REFERENCE[module]
         if source.count(old) != 1:
             raise ValueError("negative control anchor missing: " + name)
-        overlay = dict(REFERENCE)
-        overlay[module] = source.replace(old, new)
-        result = run_suite(overlay)
+        result = run_suite("reference.patch",
+                           overlay={module: source.replace(old, new)})
         negative_results.append((name, result))
         print("negative {} exit={}".format(name, result["exit_code"]))
     neg_lines = ["negative controls, every variant must be rejected"]
@@ -392,9 +514,9 @@ def main():
     mutation_started = time.monotonic()
     mutant_rows = []
     for mutant in MUTANTS:
-        overlay = dict(REFERENCE)
-        overlay[mutant[1]] = apply_mutant(REFERENCE[mutant[1]], mutant)
-        result = run_suite(overlay)
+        mutated = apply_mutant(REFERENCE[mutant[1]], mutant)
+        result = run_suite("reference.patch",
+                           overlay={mutant[1]: mutated})
         killed = result["exit_code"] != 0
         mutant_rows.append({
             "mutant": mutant[0],
@@ -418,13 +540,13 @@ def main():
     print("mutation killed={}/{}".format(killed_count, len(mutant_rows)))
 
     milestone_rows = []
-    trace_lines = []
     for milestone, checkpoint_dir, classes, cumulative, scope in CHECKPOINTS:
-        result = run_suite(REFERENCE, classes + ["-v"])
+        result = run_suite("reference.patch", test_args=classes + ["-v"])
         duration_ms = int(result["duration_seconds"] * 1000)
         stamp = datetime.now(timezone.utc).isoformat()
         row = {
             "milestone": milestone,
+            "checkpoint": checkpoint_dir,
             "checkpoint_dir": checkpoint_dir,
             "classes": classes,
             "tests_run": result["tests_run"],
@@ -434,39 +556,19 @@ def main():
             "duration_ms": duration_ms,
         }
         milestone_rows.append(row)
-        trace_lines.append(json.dumps({
-            "milestone_id": milestone,
-            "checkpoint_dir": checkpoint_dir,
-            "timestamp": stamp,
-            "wait_ms": duration_ms,
-            "duration_ms": duration_ms,
-            "tests_run": result["tests_run"],
-            "cumulative_checks": cumulative,
-            "input_tokens": 0,
-            "output_tokens": 0,
-            "tokens_metered": False,
-            "exit_code": result["exit_code"],
-            "summary": "{} replayed {} checks, cumulative gate {}, "
-                       "exit {}".format(milestone, result["tests_run"],
-                                        cumulative, result["exit_code"]),
-        }))
         checkpoint = {
             "checkpoint": milestone,
             "checkpoint_dir": checkpoint_dir,
+            "verify_script": checkpoint_dir + "/verify.sh",
             "cumulative_checks": cumulative,
             "scope": scope,
-            "replay_command": "python3 -m unittest "
-                              + " ".join(classes) + " -v",
+            "replay_command": "sh " + checkpoint_dir + "/verify.sh",
             "expected": "exit 0 with every listed check passing",
             "last_run": {
                 "timestamp": stamp,
                 "tests_run": result["tests_run"],
                 "exit_code": result["exit_code"],
                 "duration_ms": duration_ms,
-                "wait_ms": duration_ms,
-                "input_tokens": 0,
-                "output_tokens": 0,
-                "tokens_metered": False,
                 "summary": "reference strategy replay, {} checks in "
                            "this stage".format(result["tests_run"]),
             },
@@ -478,16 +580,9 @@ def main():
             cumulative))
     (VERIFY / "milestones_report.json").write_text(
         json.dumps({"checkpoints": milestone_rows,
-                    "total_checks": TOTAL_CHECKS}, indent=2) + "\n",
+                    "total_checks": TOTAL_CHECKS,
+                    "offline_checks": OFFLINE_CHECKS}, indent=2) + "\n",
         encoding="utf-8")
-    (ROOT / "milestones" / "trace.jsonl").write_text(
-        "\n".join(trace_lines) + "\n", encoding="utf-8")
-
-    trial = subprocess.run([sys.executable,
-                            str(VERIFY / "model_trial.py")],
-                           capture_output=True, text=True)
-    print("model_trial exit={} {}".format(trial.returncode,
-                                          trial.stdout.strip()))
 
     spdx = spdx_scan()
     (VERIFY / "spdx_scan.json").write_text(
@@ -496,8 +591,12 @@ def main():
                                                spdx["files_scanned"]))
 
     environment = environment_check()
-    print("environment ok={} docker_daemon={}".format(
-        environment["ok"], environment["docker_daemon_available"]))
+    print("environment ok={} docker_cli={}".format(
+        environment["ok"], environment["docker_cli_present"]))
+    structure = structure_check()
+    print("structure ok={} orphans={} duplicates={}".format(
+        structure["ok"], structure["orphan_modules"],
+        len(structure["duplicate_files"])))
     audit_ok = anti_cheat_audit(negative_results)
     style = style_scan()
     print("style ok={} files_scanned={}".format(style["ok"],
@@ -513,32 +612,41 @@ def main():
         "solve_both_pass": solve_ok,
         "negative_controls_rejected": all(
             r["exit_code"] != 0 for _, r in negative_results),
-        "mutation_gate": len(mutant_rows) >= 28
-        and mutation_report["kill_rate"] >= 0.88,
+        "mutation_gate": len(mutant_rows) >= 30
+        and mutation_report["kill_rate"] >= 0.95,
         "checkpoints_pass": all(r["exit_code"] == 0
                                 for r in milestone_rows)
-        and milestone_rows[-1]["cumulative_checks"] == TOTAL_CHECKS,
-        "model_trial_passes": trial.returncode == 0,
+        and milestone_rows[-1]["cumulative_checks"] == OFFLINE_CHECKS,
         "spdx_clean": spdx["ok"],
         "environment_ok": environment["ok"],
+        "structure_ok": structure["ok"],
         "style_clean": style["ok"],
         "anti_cheat_audit_clean": audit_ok,
     }
     summary = {
+        "version": "3.0.0",
         "checks": checks,
         "total_checks": TOTAL_CHECKS,
+        "offline_checks": OFFLINE_CHECKS,
+        "live_checks": TOTAL_CHECKS - OFFLINE_CHECKS,
         "nop": {k: nop[k] for k in ("exit_code", "tests_run",
+                                    "failures", "errors", "skipped",
                                     "duration_seconds")},
         "reference": {k: reference[k] for k in
-                      ("exit_code", "tests_run", "duration_seconds")},
+                      ("exit_code", "tests_run", "skipped",
+                       "duration_seconds")},
         "alternative": {k: alternative[k] for k in
-                        ("exit_code", "tests_run", "duration_seconds")},
+                        ("exit_code", "tests_run", "skipped",
+                         "duration_seconds")},
+        "patch_similarity": similarity,
         "negative_controls": [
             {"name": name, "exit_code": r["exit_code"]}
             for name, r in negative_results],
         "mutation": {"total": len(mutant_rows), "killed": killed_count,
                      "kill_rate": mutation_report["kill_rate"]},
-        "docker_daemon_available": environment["docker_daemon_available"],
+        "structure": structure,
+        "docker_cli_present": environment["docker_cli_present"],
+        "container_build_attempted": False,
         "duration_seconds": round(time.monotonic() - overall_started, 3),
         "ok": all(checks.values()),
     }

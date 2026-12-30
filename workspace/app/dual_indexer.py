@@ -60,8 +60,7 @@ class DualIndexer:
         """Record a delete event observed during the window.
 
         The delete is counted for the watermark and the operator
-        report. Staged copies are reconciled when the finished
-        bundle is assembled.
+        report, and staged state is reconciled at assembly time.
         """
         self.applied_events += 1
         self.deletes += 1
@@ -105,9 +104,9 @@ class DualIndexer:
     def stats_preview(self):
         """Term statistics preview derived from staged records.
 
-        Frequencies accumulate every occurrence, matching the raw
-        counts the v1 writer stored, so the preview can be diffed
-        against the finished bundle statistics during drift checks.
+        Frequencies accumulate from the staged records, so the
+        preview can be diffed against the finished bundle
+        statistics during drift checks.
         """
         frequencies = Counter()
         total_length = 0

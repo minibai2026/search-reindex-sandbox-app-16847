@@ -1,8 +1,8 @@
 diff --git a/workspace/app/alias_router.py b/workspace/app/alias_router.py
-index 5eacc4d..c48c924 100644
+index 362b90d..c48c924 100644
 --- a/workspace/app/alias_router.py
 +++ b/workspace/app/alias_router.py
-@@ -33,44 +33,37 @@ def initial_state(cache=None):
+@@ -33,43 +33,37 @@ def initial_state(cache=None):
      }
  
  
@@ -19,9 +19,8 @@ index 5eacc4d..c48c924 100644
  def cutover(state, new_index):
      """Switch serving to a verified v2 index and invalidate the cache.
  
--    Cached answers are carried into the v2 namespace so warm
--    queries stay warm across the alias move, and the history of
--    the live state records the transition in place.
+-    The returned state records the transition in its history
+-    together with the checksum of the index now serving.
 +    Verification runs before the alias moves. Cached answers
 +    belong to the old namespace and id space, so the returned
 +    state starts with an empty cache, and the input state is
@@ -67,30 +66,28 @@ index 5eacc4d..c48c924 100644
  
  
 diff --git a/workspace/app/backfill_scanner.py b/workspace/app/backfill_scanner.py
-index 2bc6ef9..655ceab 100644
+index fb02d9f..655ceab 100644
 --- a/workspace/app/backfill_scanner.py
 +++ b/workspace/app/backfill_scanner.py
-@@ -75,9 +75,7 @@ class BackfillScanner:
+@@ -75,7 +75,7 @@ class BackfillScanner:
              batch = documents[offset:offset + self.batch_size]
              self.cursor.batches += 1
              self.cursor.emitted += len(batch)
--            # Step over the segment boundary marker that the v1
--            # writer interleaved between stored batches.
 -            offset += len(batch) + 1
 +            offset += len(batch)
              self.cursor.offset = offset
              yield batch
  
 diff --git a/workspace/app/bm25_ranker.py b/workspace/app/bm25_ranker.py
-index 028e72d..83c868f 100644
+index 37ce801..83c868f 100644
 --- a/workspace/app/bm25_ranker.py
 +++ b/workspace/app/bm25_ranker.py
 @@ -45,11 +45,12 @@ class BM25Ranker:
      def idf(self, df):
          """Inverse document frequency for one term.
  
--        Uses the classic Robertson form carried over from the v1
--        ranker configuration.
+-        The weight follows the ranker configuration recorded
+-        with the bundle statistics.
 +        The contract form adds one inside the logarithm, which
 +        keeps the weight positive for terms in over half the
 +        corpus instead of flipping their contribution negative.
@@ -105,8 +102,8 @@ index 028e72d..83c868f 100644
          """Return the top k documents for one query.
  
          Query terms are normalized through the bundle synonym
--        graph. Every occurrence the caller supplied contributes,
--        matching how the v1 query parser expanded repeated terms.
+-        graph before scoring, and only the top k hits are
+-        returned in ranked order.
 +        graph and de-duplicated, so repeating a term in the query
 +        does not multiply its contribution. Only positive scores
 +        are returned and ties break by ascending document id.
@@ -136,10 +133,10 @@ index 028e72d..83c868f 100644
      def explain(self, query_tokens, doc_id):
          """Per-term score breakdown for one document and query."""
 diff --git a/workspace/app/drift_verifier.py b/workspace/app/drift_verifier.py
-index 3d7dd23..063bafa 100644
+index a70aeda..063bafa 100644
 --- a/workspace/app/drift_verifier.py
 +++ b/workspace/app/drift_verifier.py
-@@ -15,29 +15,28 @@ be silent ranking drift, such as statistics that still describe
+@@ -15,28 +15,28 @@ be silent ranking drift, such as statistics that still describe
  the tombstoned corpus.
  """
  from .bm25_ranker import BM25Ranker
@@ -150,9 +147,8 @@ index 3d7dd23..063bafa 100644
  def _expected_sets(old, new, queries):
      """Live old result sets mapped into the new id space.
  
--    Expected sets use the raw term view the v1 index served, so
--    the comparison measures the new index against what users
--    actually received before the migration.
+-    Expected sets are derived from the live documents of the
+-    old bundle, mapped into the new id space for comparison.
 +    Expected sets apply the same v2 normalization as the new
 +    index, because recall equivalence is defined over canonical
 +    terms: a synonym surface form in an old document or in the
@@ -181,7 +177,7 @@ index 3d7dd23..063bafa 100644
      return expected
  
  
-@@ -45,7 +44,7 @@ def shadow_compare(old, new, queries):
+@@ -44,7 +44,7 @@ def shadow_compare(old, new, queries):
      """Compare live-document result sets before and after migration."""
      expected_sets = _expected_sets(old, new, queries)
      ranker = BM25Ranker(new)
@@ -191,7 +187,7 @@ index 3d7dd23..063bafa 100644
      for position, query in enumerate(queries):
          actual = {hit["doc_id"]
 diff --git a/workspace/app/dual_indexer.py b/workspace/app/dual_indexer.py
-index 9c82648..4f99af2 100644
+index d181657..4f99af2 100644
 --- a/workspace/app/dual_indexer.py
 +++ b/workspace/app/dual_indexer.py
 @@ -39,7 +39,7 @@ class DualIndexer:
@@ -203,7 +199,7 @@ index 9c82648..4f99af2 100644
              "category": doc["category"],
              "popularity": doc["popularity"],
              "features": [float(value) for value in doc["features"]],
-@@ -57,16 +57,17 @@ class DualIndexer:
+@@ -57,15 +57,17 @@ class DualIndexer:
          return record
  
      def apply_delete(self, old_id):
@@ -211,8 +207,7 @@ index 9c82648..4f99af2 100644
 +        """Remove a staged document when a delete event arrives.
  
 -        The delete is counted for the watermark and the operator
--        report. Staged copies are reconciled when the finished
--        bundle is assembled.
+-        report, and staged state is reconciled at assembly time.
 +        A tombstone observed during the dual-write window must
 +        delete the staged copy in the same step, or the document
 +        resurrects when the alias moves to the new index.
@@ -226,13 +221,13 @@ index 9c82648..4f99af2 100644
  
      def apply_batch(self, docs):
          """Apply one scanner batch of live documents.
-@@ -105,14 +106,15 @@ class DualIndexer:
+@@ -104,14 +106,15 @@ class DualIndexer:
      def stats_preview(self):
          """Term statistics preview derived from staged records.
  
--        Frequencies accumulate every occurrence, matching the raw
--        counts the v1 writer stored, so the preview can be diffed
--        against the finished bundle statistics during drift checks.
+-        Frequencies accumulate from the staged records, so the
+-        preview can be diffed against the finished bundle
+-        statistics during drift checks.
 +        Frequencies count documents per term, matching the
 +        document frequencies the finished bundle carries, so the
 +        preview can be diffed against bundle statistics during
@@ -247,15 +242,14 @@ index 9c82648..4f99af2 100644
          count = len(self._staged)
          return {
 diff --git a/workspace/app/feature_store.py b/workspace/app/feature_store.py
-index dad5408..c40cd73 100644
+index 60c163e..c40cd73 100644
 --- a/workspace/app/feature_store.py
 +++ b/workspace/app/feature_store.py
-@@ -24,24 +24,31 @@ def vector_norm(vector):
+@@ -24,23 +24,31 @@ def vector_norm(vector):
  def normalize_vector(vector):
      """Scale one feature row to unit length for storage.
  
--    Rows are divided by their squared length, matching the scale
--    the v1 feature writer used for its similarity precomputation.
+-    Rows are scaled by a length-derived factor before storage.
 -    A zero row stays zero rather than raising.
 +    Rows are divided by their Euclidean length so stored rows
 +    are unit vectors and direction is the only signal left. A
@@ -275,8 +269,8 @@ index dad5408..c40cd73 100644
  def cosine(left, right):
      """Cosine similarity between two feature rows.
  
--    Stored rows are expected to be unit length, so the dot
--    product is returned as the similarity score.
+-    The similarity score is derived from the two stored rows
+-    and their lengths.
 +    Norms are divided out explicitly so rows stored unnormalized
 +    by another writer still rank by direction, and a zero row
 +    scores zero against everything instead of raising.
@@ -291,16 +285,15 @@ index dad5408..c40cd73 100644
  
  
  class FeatureStore:
-@@ -75,23 +82,25 @@ class FeatureStore:
+@@ -74,22 +82,25 @@ class FeatureStore:
          return 0
  
      def recommend(self, seed_doc_id, k=5):
 -        """Rank documents by cosine similarity to the seed row.
 +        """Rank other documents by cosine similarity to the seed.
  
--        The seed document is part of the scored set and callers
--        filter it out of the presentation layer. Ties keep the
--        order rows were stored in.
+-        Documents are scored against the seed row and returned
+-        in ranked order up to k entries.
 +        The seed never recommends itself, ties break by ascending
 +        document id, and a non-positive k returns no hits.
          """
@@ -325,19 +318,18 @@ index dad5408..c40cd73 100644
      def nearest(self, vector, k=5, exclude=None):
          """Rank rows against an ad hoc query vector."""
 diff --git a/workspace/app/inverted_index_v1.py b/workspace/app/inverted_index_v1.py
-index 03e075d..bb9d6ed 100644
+index 498fde3..bb9d6ed 100644
 --- a/workspace/app/inverted_index_v1.py
 +++ b/workspace/app/inverted_index_v1.py
-@@ -55,26 +55,15 @@ class V1Bundle:
+@@ -55,25 +55,15 @@ class V1Bundle:
          return list(self._docs)
  
      def live_docs(self):
 -        """Live documents in segment storage order.
 +        """Live documents in ascending old-id order.
  
--        Segment order is how the backfill has always walked the
--        bundle, so downstream staging inherits it. Callers that
--        need a different order sort for themselves.
+-        Documents are walked in the order the bundle stores
+-        them, and downstream staging inherits that walk order.
 +        The new id space is assigned in this order, so every
 +        consumer downstream, scanner, dual indexer and builder,
 +        inherits one deterministic ordering instead of storage
@@ -363,16 +355,15 @@ index 03e075d..bb9d6ed 100644
      def tombstones(self):
          """Documents carrying a delete marker, in stored order."""
 diff --git a/workspace/app/inverted_index_v2.py b/workspace/app/inverted_index_v2.py
-index de52447..e60fa34 100644
+index ca8a5f8..e60fa34 100644
 --- a/workspace/app/inverted_index_v2.py
 +++ b/workspace/app/inverted_index_v2.py
-@@ -27,23 +27,23 @@ from .feature_store import normalize_vector
+@@ -27,22 +27,23 @@ from .feature_store import normalize_vector
  def checksum_payload(index):
      """Checksum stamped into the bundle at build time.
  
--    The digest covers the serialized bundle with the checksum
--    field present as a placeholder, matching the v1 segment
--    writer, so a reader can recompute it the same way.
+-    The digest covers the serialized bundle payload, so a
+-    reader can recompute it from the bundle alone.
 +    The digest covers the canonical JSON payload without the
 +    checksum field itself, with sorted keys and compact
 +    separators, so any reader can recompute it from the bundle
@@ -399,7 +390,7 @@ index de52447..e60fa34 100644
          self._records = []
  
      def add_record(self, record):
-@@ -71,27 +71,32 @@ class V2Builder:
+@@ -70,27 +71,32 @@ class V2Builder:
      def _postings(self, docs):
          postings_map = defaultdict(list)
          for doc in docs:
@@ -441,14 +432,12 @@ index de52447..e60fa34 100644
          return segments
  
      def finalize(self):
-@@ -130,15 +135,53 @@ class V2Builder:
+@@ -129,13 +135,53 @@ class V2Builder:
  def verify_v2(index):
      """Return True for a consistent v2 index, else raise ValueError.
  
--    The gate checks the bundle version and recomputes the build
--    checksum. Structural agreement between columns, postings and
--    statistics is covered by the drift report operators review
--    before cutover.
+-    The gate checks the bundle version and recomputes the
+-    build checksum before the bundle may serve traffic.
 +    The gate recomputes the checksum and then checks structural
 +    agreement: contiguous ids, aligned columns and feature rows,
 +    sorted terms and postings, statistics that match the
@@ -521,15 +510,15 @@ index 62f5653..aa295c3 100644
          {"serving_version": 1, "cache": dict(old.get("cache", {})),
           "history": []},
 diff --git a/workspace/app/query_api.py b/workspace/app/query_api.py
-index 969eb07..851f257 100644
+index 796b408..851f257 100644
 --- a/workspace/app/query_api.py
 +++ b/workspace/app/query_api.py
 @@ -35,10 +35,12 @@ class QueryService:
      def cache_key(self, query_tokens):
          """Namespaced cache key for one query against this index.
  
--        Keys are built under the v1 namespace the serving layer
--        has always used, so warm entries survive the migration.
+-        Keys carry a version namespace prefix ahead of the
+-        normalized query terms.
 +        Keys carry the version of the index being served, so an
 +        answer cached under one version can never be served for
 +        a query against the other.
@@ -541,18 +530,18 @@ index 969eb07..851f257 100644
      def search(self, query_tokens, k=10, use_cache=True):
          """Ranked hits for one query, cached by normalized terms."""
 diff --git a/workspace/app/storage_adapter.py b/workspace/app/storage_adapter.py
-index fb505bd..f79d7e8 100644
+index e6936d2..45ccc13 100644
 --- a/workspace/app/storage_adapter.py
 +++ b/workspace/app/storage_adapter.py
-@@ -251,11 +251,19 @@ class InMemoryStore:
+@@ -252,11 +252,19 @@ class InMemoryStore:
          return sorted(self._cache_keys)
  
      def swap_alias(self, version, checksum):
 -        """Move the alias and record the transition.
 +        """Move the alias, invalidate cached answers, record both.
  
--        Registered cache keys stay registered across the move so
--        warm entries can be reused under the new version.
+-        Registered cache keys are tracked per namespace so the
+-        invalidation behaviour of an alias move can be observed.
 +        Cache entries belong to the namespace and id space of the
 +        version that produced them, so an alias move drops every
 +        registered key instead of carrying answers across.
@@ -568,17 +557,15 @@ index fb505bd..f79d7e8 100644
              "serving_version": version,
              "index_checksum": checksum,
 diff --git a/workspace/app/tokenizer.py b/workspace/app/tokenizer.py
-index da61083..71c40fc 100644
+index 3f7d0f8..71c40fc 100644
 --- a/workspace/app/tokenizer.py
 +++ b/workspace/app/tokenizer.py
-@@ -87,24 +87,27 @@ class Tokenizer:
+@@ -87,22 +87,27 @@ class Tokenizer:
      def normalize(self, tokens):
          """Normalize document tokens under this profile.
  
--        Legacy behaviour carried over from the v1 writer: the
--        synonym table is consulted with the surface form as stored
--        and duplicate terms collapse, matching how the old segment
--        writer deduplicated its term dictionary.
+-        Surface forms are cleaned and mapped through the synonym
+-        graph before term frequency is counted from the stream.
 +        Cleanup order is strip, lower-case, then synonym mapping,
 +        so upper-case and padded surface forms land on the same
 +        canonical term as their stored form. Duplicates survive
