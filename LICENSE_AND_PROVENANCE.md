@@ -42,7 +42,7 @@ The machine-readable inventory is `spdx_inventory.json`, and
 7. `python:3.12.7-slim-bookworm`, PSF-2.0, pinned runtime image.
 8. `postgres:16.4-alpine`, PostgreSQL licence, pinned database
    service image. The single init script is `db/init/001_schema.sql`.
-9. `redis:7.2-alpine`, BSD-3-Clause, pinned cache service image
+9. `redis:7.2.4-alpine`, BSD-3-Clause, pinned cache service image
    on the Redis 7.2 line.
 10. `search-reindex-sandbox-app` itself, MIT, original task code.
 

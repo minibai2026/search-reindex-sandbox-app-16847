@@ -342,7 +342,7 @@ def environment_check():
                 if name in dockerignore.split()]
     report = {
         "postgres_image": "postgres:16.4-alpine" in compose,
-        "redis_image": "redis:7.2-alpine" in compose,
+        "redis_image": "redis:7.2.4-alpine" in compose,
         "database_init_mount": "./db/init:/docker-entrypoint-initdb.d"
         in compose,
         "pg_isready_healthcheck": "pg_isready" in compose,

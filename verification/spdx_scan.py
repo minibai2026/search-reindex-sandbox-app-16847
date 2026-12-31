@@ -44,7 +44,7 @@ COMPONENTS = [
     {"name": "postgres:16.4-alpine", "version": "16.4",
      "spdx": "PostgreSQL", "origin": "pinned database service image",
      "direct": True},
-    {"name": "redis:7.2-alpine", "version": "7.2",
+    {"name": "redis:7.2.4-alpine", "version": "7.2.4",
      "spdx": "BSD-3-Clause", "origin": "pinned cache service image",
      "direct": True},
 ]

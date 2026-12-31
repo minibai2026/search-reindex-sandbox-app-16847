@@ -20,7 +20,7 @@ environment:
   compose: docker-compose.yml
   base_image: python:3.12.7-slim-bookworm
   database_image: postgres:16.4-alpine
-  cache_image: redis:7.2-alpine
+  cache_image: redis:7.2.4-alpine
   services: [db, cache, api, solve, verify]
   network: internal
   published_ports: none

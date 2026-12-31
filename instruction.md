@@ -39,7 +39,7 @@ The compose stack runs five services on one internal bridge
 network with no published ports. The `db` service is
 `postgres:16.4-alpine`, initialised by the single script
 `db/init/001_schema.sql` and probed with `pg_isready`. The
-`cache` service is `redis:7.2-alpine`, probed with
+`cache` service is `redis:7.2.4-alpine`, probed with
 `redis-cli ping`. The `api` service runs `python3 -B -m app
 serve` on port 8080 inside the network and exposes `GET
 /health`, `GET /summary`, `GET /stats`, `GET /search`, `GET

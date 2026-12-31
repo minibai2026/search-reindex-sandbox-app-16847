@@ -73,7 +73,7 @@ migration facade at call time.
 2. `Dockerfile`, `docker-compose.yml`, `requirements.lock`,
    `db/init/001_schema.sql` and `fixtures/` pin the offline
    runtime: Python 3.12.7 slim for the application,
-   postgres:16.4-alpine for the bundle store, redis:7.2-alpine
+   postgres:16.4-alpine for the bundle store, redis:7.2.4-alpine
    for the query cache, pg8000 1.31.2 and redis-py 5.2.1 as the
    only direct Python drivers.
 3. `workspace/` is the initial solver workspace: deterministic

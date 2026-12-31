@@ -30,7 +30,7 @@ services:
       retries: 12
       start_period: 10s
   cache:
-    image: redis:7.2-alpine
+    image: redis:7.2.4-alpine
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--databases", "4"]
     volumes:
       - cache_data:/data
@@ -62,6 +62,8 @@ services:
       REDIS_PORT: "6379"
       API_HOST: 0.0.0.0
       API_PORT: "8080"
+    volumes:
+      - ./workspace:/app/workspace:ro
     networks:
       - internal
     read_only: true
